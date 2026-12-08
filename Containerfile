@@ -31,7 +31,8 @@ RUN python -m pip install --upgrade pip \
         "sympy==1.14.0" \
         "matplotlib==3.11.2" \
         "Pillow==13.0.0" \
-        "mpmath==1.3.0"
+        "mpmath==1.3.0" \
+        "gunicorn==27.0.1"
 
 COPY . /app
 
@@ -41,4 +42,4 @@ RUN mkdir -p /app/media /app/staticfiles \
 
 EXPOSE 8000
 
-CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+CMD ["gunicorn", "calculadora.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "3", "--timeout", "120"]

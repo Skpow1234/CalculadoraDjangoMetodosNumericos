@@ -447,165 +447,88 @@ class Conversion:
     def hexadecimal_a_binario(self, valor):
         return self.decimal_a(self.hexadecimal_a_decimal(valor), 2)
 
-    #ESTANDAR IEEE
+    # ESTANDAR IEEE (supports zero, subnormals, infinities and NaN)
+    @staticmethod
+    def _bits_from_float32(value):
+        import struct
+        packed = struct.pack('>f', float(value))
+        return int.from_bytes(packed, 'big')
+
+    @staticmethod
+    def _bits_from_float64(value):
+        import struct
+        packed = struct.pack('>d', float(value))
+        return int.from_bytes(packed, 'big')
+
+    @staticmethod
+    def _float32_from_bits(bits):
+        import struct
+        return struct.unpack('>f', int(bits).to_bytes(4, 'big'))[0]
+
+    @staticmethod
+    def _float64_from_bits(bits):
+        import struct
+        return struct.unpack('>d', int(bits).to_bytes(8, 'big'))[0]
+
     def base10_a_IEEE32bits(self, numero):
-        auxNumero = list(numero)
-        noCerosIzq = False
-        signo = self._signoestandarIEEE(numero)
-        exponente = ""
-        mantisa = ""
-        if signo == '1':
-            numero = "".join(list(numero)[1:])
-        numero = self.decimal_a(numero, 2)
-        while noCerosIzq != True:
-            if auxNumero[0] == '0':
-                auxNumero.pop(0)
-            else:
-                noCerosIzq = True
-        exponente = self._exponenteestandarIEEE32bits(numero)
-        mantisa = self._mantisaestandarIEEE32bits(numero)
+        bits = self._bits_from_float32(numero)
+        signo = str((bits >> 31) & 0x1)
+        exponente = format((bits >> 23) & 0xFF, '08b')
+        mantisa = format(bits & 0x7FFFFF, '023b')
         return signo, exponente, mantisa
 
     def _signoestandarIEEE(self, numero):
-        signo = ''
-        msjError = "Error: No se pudo realizar el calculo | Conversion._signoestandarIEEE(numero)"
         try:
-            if numero[0] == '-':
-                signo = '1'
-            else:
-                signo = '0'
-            return signo
-        except:
-            print(msjError)
+            return '1' if str(numero).strip().startswith('-') else '0'
+        except Exception:
             return None
 
     def _exponenteestandarIEEE32bits(self, numero):
-        posPunto = 0
-        exponente = 0
-        msjError = "Error: No se pudo realizar el calculo | Conversion._exponenteestandarIEEE32bits(numero)"
         try:
-            for i in range(0, len(numero)):
-                if numero[i] != '.':
-                    posPunto += 1
-                else:
-                    posPunto -= 1
-                    break
-            exponente = posPunto + 127
-            exponente = self.decimal_a(exponente, 2)
-            return exponente
-        except:
-            print(msjError)
+            return self.base10_a_IEEE32bits(numero)[1]
+        except Exception:
             return None
 
     def _mantisaestandarIEEE32bits(self, numero):
-        mantisa = ""
-        msjError = "Error: No se pudo realizar el calculo | Conversion._mantisaestandarIEEE32bits(numero)"
         try:
-            mantisa = numero.replace('.', '')
-            mantisa = list(mantisa)
-            while len(mantisa[1:]) < 23:
-                mantisa.append('0')
-            mantisa = "".join(list(mantisa)[1:24])
-            return mantisa
-        except:
-            print(msjError)
+            return self.base10_a_IEEE32bits(numero)[2]
+        except Exception:
             return None
 
     def base10_a_IEEE64bits(self, numero):
-        auxNumero = list(numero)
-        noCerosIzq = False
-        signo = self._signoestandarIEEE(numero)
-        exponente = ""
-        mantisa = ""
-        if signo == '1':
-            numero = "".join(list(numero)[1:])
-        numero = self.decimal_a(numero, 2)
-        while noCerosIzq != True:
-            if auxNumero[0] == '0':
-                auxNumero.pop(0)
-            else:
-                noCerosIzq = True
-        exponente = self._exponenteestandarIEEE64bits(numero)
-        mantisa = self._mantisaestandarIEEE64bits(numero)
+        bits = self._bits_from_float64(numero)
+        signo = str((bits >> 63) & 0x1)
+        exponente = format((bits >> 52) & 0x7FF, '011b')
+        mantisa = format(bits & ((1 << 52) - 1), '052b')
         return signo, exponente, mantisa
 
     def _exponenteestandarIEEE64bits(self, numero):
-        posPunto = 0
-        exponente = 0
-        msjError = "Error: No se pudo realizar el calculo | Conversion._exponenteestandarIEEE64bits(numero)"
         try:
-            for i in range(0, len(numero)):
-                if numero[i] != '.':
-                    posPunto += 1
-                else:
-                    posPunto -= 1
-                    break
-            exponente = posPunto + 1023
-            exponente = self.decimal_a(exponente, 2)
-            return exponente
-        except:
-            print(msjError)
+            return self.base10_a_IEEE64bits(numero)[1]
+        except Exception:
             return None
 
     def _mantisaestandarIEEE64bits(self, numero):
-        mantisa = ""
-        msjError = "Error: No se pudo realizar el calculo | Conversion._mantisaestandarIEEE64bits(numero)"
         try:
-            mantisa = numero.replace('.', '')
-            mantisa = list(mantisa)
-            while len(mantisa[1:]) < 52:
-                mantisa.append('0')
-            mantisa = "".join(list(mantisa)[1:53])
-            return mantisa
-        except:
-            print(msjError)
+            return self.base10_a_IEEE64bits(numero)[2]
+        except Exception:
             return None
 
     def IEEE32Bits_a_decimal(self, signo, exponente, mantisa):
-        final = -1
-        exp = ""
-        base = ""
-        decimal = ""
-        numero = ""
-        exponente = list(exponente)
-        mantisa = list(mantisa)
-        while len(exponente) < 8:
-            exponente.append('0')
-        while len(mantisa) < 23:
-            mantisa.append('0')
-        exponente = "".join(exponente)
-        mantisa = "".join(mantisa)
-        if signo == "0" :
-            final = final * -1
-        exp = self.binario_a_decimal(exponente) - 127
-        mts = '1' + mantisa
-        base = mts[0:int(exp) + 1]
-        decimal = mts[int(exp) + 1:]
-        numero = self.binario_a_decimal(base + "." + decimal) * final
-        return str(numero)
+        signo = str(signo).strip()
+        exponente = str(exponente).strip().ljust(8, '0')[:8]
+        mantisa = str(mantisa).strip().ljust(23, '0')[:23]
+        bits = (int(signo[-1]) << 31) | (int(exponente, 2) << 23) | int(mantisa, 2)
+        value = self._float32_from_bits(bits)
+        return str(value)
 
     def IEEE64Bits_a_decimal(self, signo, exponente, mantisa):
-        final = -1
-        exp = ""
-        base = ""
-        decimal = ""
-        numero = ""
-        exponente = list(exponente)
-        mantisa = list(mantisa)
-        while len(exponente) < 11:
-            exponente.append('0')
-        while len(mantisa) < 52:
-            mantisa.append('0')
-        exponente = "".join(exponente)
-        mantisa = "".join(mantisa)
-        if signo == "0":
-            final = final * -1
-        exp = self.binario_a_decimal(exponente) - 1023
-        mts = '1' + mantisa
-        base = mts[0:int(exp) + 1]
-        decimal = mts[int(exp) + 1:]
-        numero = self.binario_a_decimal(base + "." + decimal) * final
-        return str(numero)
+        signo = str(signo).strip()
+        exponente = str(exponente).strip().ljust(11, '0')[:11]
+        mantisa = str(mantisa).strip().ljust(52, '0')[:52]
+        bits = (int(signo[-1]) << 63) | (int(exponente, 2) << 52) | int(mantisa, 2)
+        value = self._float64_from_bits(bits)
+        return str(value)
 
 
 

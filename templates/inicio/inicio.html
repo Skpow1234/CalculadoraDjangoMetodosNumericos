@@ -43,47 +43,47 @@
                 <label id="boton-menu" for="boton-menu-check"><i class="fas fa-bars"></i></label>
                 <input id="boton-menu-check" type="checkbox">
                 <ul id="menu-principal-horizontal" class="menu-horizontal">
-                    <li class="menu-horizontal__opcion"><a href="{% url 'inicio' %}">Inicio</a></li>
-                    <li class="menu-horizontal__opcion"><a href="{% url 'evaluador' %}">Evaluador</a></li>
+                    <li class="menu-horizontal__opcion"><a href="{% url 'inicio:inicio' %}">Inicio</a></li>
+                    <li class="menu-horizontal__opcion"><a href="{% url 'evaluador:evaluador' %}">Evaluador</a></li>
                     <li class="menu-horizontal__opcion">
-                        <a href="{% url 'conversion' %}">Conversion</a>
+                        <a href="{% url 'conversion:conversion' %}">Conversion</a>
                         <ul class="menu-horizontal__submenu">
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion_binario' %}">Sistema Binario</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion_octal' %}">Sistema Octal</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion_decimal' %}">Sistema Decimal</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion_hexadecimal' %}">Sistema Hexadecimal</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion_ieee754' %}">Estandar IEEE754</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion:conversion_binario' %}">Sistema Binario</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion:conversion_octal' %}">Sistema Octal</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion:conversion_decimal' %}">Sistema Decimal</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion:conversion_hexadecimal' %}">Sistema Hexadecimal</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'conversion:conversion_ieee754' %}">Estandar IEEE754</a></li>
                         </ul>
                     </li>
                     <li class="menu-horizontal__opcion">
-                        <a href="{% url 'raices' %}">Raices</a>
+                        <a href="{% url 'raices:raices' %}">Raices</a>
                         <ul class="menu-horizontal__submenu">
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'biseccion' %}">Biseccion</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'falsa_posicion' %}">Falsa Posicion</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'newton_raphson' %}">Newton Raphson</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'secante' %}">Secante</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'polinomio' %}">Polinomio</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'raices:biseccion' %}">Biseccion</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'raices:falsa_posicion' %}">Falsa Posicion</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'raices:newton_raphson' %}">Newton Raphson</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'raices:secante' %}">Secante</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'raices:polinomio' %}">Polinomio</a></li>
                         </ul>    
                     </li>
                     <li class="menu-horizontal__opcion">
-                        <a href="{% url 'derivadas' %}">Derivadas</a>
+                        <a href="{% url 'derivadas:derivadas' %}">Derivadas</a>
                         <ul class="menu-horizontal__submenu">
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'derivada_numerica' %}">Derivada numerica</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'derivada_simbolica' %}">Derivada simbolica</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'derivadas:derivada_numerica' %}">Derivada numerica</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'derivadas:derivada_simbolica' %}">Derivada simbolica</a></li>
                         </ul>    
                     </li>
                     <li class="menu-horizontal__opcion">
-                        <a href="{% url 'integrales' %}">Integrales</a>
+                        <a href="{% url 'integrales:integrales' %}">Integrales</a>
                         <ul class="menu-horizontal__submenu">
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'rectangulos' %}">Rectangulos</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'trapecios' %}">Trapecios</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'simpson1_3' %}">Simpson 1/3</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'simpson3_8' %}">Simpson 3/8</a></li>
-                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'montecarlo' %}">Montecarlo</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'integrales:rectangulos' %}">Rectangulos</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'integrales:trapecios' %}">Trapecios</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'integrales:simpson1_3' %}">Simpson 1/3</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'integrales:simpson3_8' %}">Simpson 3/8</a></li>
+                            <li class="menu-horizontal__submenu__opcion"><a href="{% url 'integrales:montecarlo' %}">Montecarlo</a></li>
                         </ul>
                     </li>
-                    <li class="menu-horizontal__opcion"><a href="{% url 'matrices' %}">Matrices</a></li>
-                    <li class="menu-horizontal__opcion"><a href="{% url 'graficador' %}">Graficador</a></li>
+                    <li class="menu-horizontal__opcion"><a href="{% url 'matrices:matrices' %}">Matrices</a></li>
+                    <li class="menu-horizontal__opcion"><a href="{% url 'graficador:graficador' %}">Graficador</a></li>
                 </ul>
             </nav>
             <section id="banner">
@@ -142,7 +142,7 @@
                         {% block contenido %}
                             <div class="contenedor-cartas">
                                 <div class="contenedor-cartas__carta">
-                                    <a href="{% url 'evaluador' %}">
+                                    <a href="{% url 'evaluador:evaluador' %}">
                                         <span><i class="fas fa-search"></i></span>
                                         <h6>Evaluador</h6>
                                         <div class="contenedor-cartas__carta__descripcion">
@@ -160,7 +160,7 @@
                                     </a>
                                 </div>
                                 <div class="contenedor-cartas__carta">
-                                    <a href="{% url 'raices' %}">
+                                    <a href="{% url 'raices:raices' %}">
                                         <span><i class="fas fa-square-root-alt"></i></span>
                                         <h6>Raices</h6>
                                         <div class="contenedor-cartas__carta__descripcion">
@@ -169,7 +169,7 @@
                                     </a>
                                 </div>
                                 <div class="contenedor-cartas__carta">
-                                    <a href="{% url 'derivadas' %}">
+                                    <a href="{% url 'derivadas:derivadas' %}">
                                         <span><i class="fas fa-subscript"></i></span>
                                         <h6>Derivadas</h6>
                                         <div class="contenedor-cartas__carta__descripcion">
@@ -178,7 +178,7 @@
                                     </a>
                                 </div>
                                 <div class="contenedor-cartas__carta">
-                                    <a href="{% url 'integrales' %}">
+                                    <a href="{% url 'integrales:integrales' %}">
                                         <span><i class="fas fa-superscript"></i></span>
                                         <h6>Integrales</h6>
                                         <div class="contenedor-cartas__carta__descripcion">
@@ -187,7 +187,7 @@
                                     </a>
                                 </div>
                                 <div class="contenedor-cartas__carta">
-                                    <a href="{% url 'matrices' %}">
+                                    <a href="{% url 'matrices:matrices' %}">
                                         <span><i class="fas fa-chart-area"></i></span>
                                         <h6>Matrices</h6>
                                         <div class="contenedor-cartas__carta__descripcion">
@@ -196,7 +196,7 @@
                                     </a>
                                 </div>
                                 <div class="contenedor-cartas__carta">
-                                    <a href="{% url 'graficador' %}">
+                                    <a href="{% url 'graficador:graficador' %}">
                                         <span><i class="fas fa-chart-area"></i></span>
                                         <h6>Graficador</h6>
                                         <div class="contenedor-cartas__carta__descripcion">
@@ -259,7 +259,7 @@
                 @Metodos Numericos 2021
                 <nav id="menu-secundario">
                     <ul class="menu-horizontal">
-                        <li class="menu-horizontal__opcion"><a href="{% url 'inicio' %}">Inicio</a></li>
+                        <li class="menu-horizontal__opcion"><a href="{% url 'inicio:inicio' %}">Inicio</a></li>
                         <li class="menu-horizontal__opcion"><a href="">Nosotros</a></li>
                         <li class="menu-horizontal__opcion"><a href="https://www.usbcali.edu.co/" target="blank">Universidad</a></li>
                     </ul>

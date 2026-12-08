@@ -39,7 +39,15 @@ podman build -t calcul8-metodos-numericos -f Containerfile .
 podman run --rm -p 8000:8000 calcul8-metodos-numericos
 ```
 
+La imagen usa **gunicorn** (WSGI de producción) en el puerto 8000.
+
 Abrir: <http://127.0.0.1:8000/>
+
+Ejecutar tests dentro del contenedor:
+
+```bash
+podman run --rm calcul8-metodos-numericos python manage.py test --verbosity=1
+```
 
 ### Con Compose
 

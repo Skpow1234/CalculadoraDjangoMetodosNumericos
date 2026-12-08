@@ -1,34 +1,46 @@
 from django.shortcuts import render
+from django.views.decorators.http import require_GET, require_POST
+
+from calculadora.forms_utils import bind_post, form_errors_message
 from numerical_methods.Utilidad import Utilidad
+from .forms import EvaluadorForm
 
-# Create your views here.
+
+@require_GET
 def vista_evaluador(request):
-    titulo = "Evaluador"
-    paginaPrincipal = "Evaluador"
-    diccionario = {
-        'titulo': titulo,
-        'paginaPrincipal': paginaPrincipal,
-        'teoria': False
-    }
-    return render(request, 'evaluador/evaluador.html', context=diccionario)
+    return render(request, 'evaluador/evaluador.html', {
+        'titulo': 'Evaluador',
+        'paginaPrincipal': 'Evaluador',
+        'teoria': False,
+        'form': EvaluadorForm(),
+    })
 
-#CALCULO
+
+@require_POST
 def mostrar_calculo_evaluador(request):
-    titulo = "Evaluador"
-    paginaPrincipal = "Evaluador"
-    funcion = request.POST['entrada-funcion']
-    numero = request.POST['entrada-numero']
-    resultado = False
+    form = EvaluadorForm(bind_post(request.POST, EvaluadorForm.HTML_MAP))
+    context = {
+        'titulo': 'Evaluador',
+        'paginaPrincipal': 'Evaluador',
+        'teoria': False,
+        'form': form,
+    }
+    if not form.is_valid():
+        context['error'] = form_errors_message(form)
+        return render(request, 'evaluador/evaluador.html', context)
+    funcion = form.cleaned_data['funcion']
+    numero = form.cleaned_data['numero']
     try:
-        resultado = Utilidad.evaluar_expresion(float(numero), Utilidad.formatear_expresion(funcion))
-        diccionario = {
-            'titulo': titulo,
-            'paginaPrincipal': paginaPrincipal,
-            'teoria': False,
-            'funcion': funcion,
-            'numero': numero,
-            'resultado': resultado
-        }
-        return render(request, 'evaluador/evaluador.html', context=diccionario)
-    except:
-        return vista_evaluador(request)
+        resultado = Utilidad.evaluar_expresion(
+            float(numero),
+            Utilidad.formatear_expresion(funcion),
+        )
+    except (TypeError, ValueError) as exc:
+        context.update({'funcion': funcion, 'numero': numero, 'error': str(exc)})
+        return render(request, 'evaluador/evaluador.html', context)
+    context.update({
+        'funcion': funcion,
+        'numero': numero,
+        'resultado': resultado,
+    })
+    return render(request, 'evaluador/evaluador.html', context)

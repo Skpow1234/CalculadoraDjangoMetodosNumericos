@@ -1,307 +1,151 @@
-from random import random
-from numerical_methods.Utilidad import *
-from numerical_methods.Derivada import *
-from sympy import *
-from math import *
 import random
 
+from numerical_methods.Derivada import Derivada
+from numerical_methods.Utilidad import Utilidad
+
+
 class Integral:
-    """
-    Clase dedicada al calculo de areas bajo la curva
+    """Numerical integration helpers."""
 
-    """
-
+    @staticmethod
     def integracion_numerica_rectangulos(funcion, a, b, n, metodo):
-        """
-        Calcular el area bajo la curva de una funcion entre un intervalo [a, b] mediante
-        la integracion por rectangulos
-
-        Devuelve el area bajo la curva calculada entre el intervalo especificado
-
-        Parametros
-        ---
-
-        funcion: str
-            Funcion a integrar
-        a: int, float
-            Extremo izquierdo el intervalo
-        b: int, float
-            Extremo derecho del intervalo
-        n: int
-            Cantidad de divisiones rectangulares en el intervalo
-        metodo: str
-            Metodo de integracion por rectangulos que se usara para calcular el area bajo la 
-        curva, valores aceptados:\n
-            "izq" = Integracion numerica por el extremo izquierdo\n
-            "der" = Integracion numerica por el extremo derecho\n
-            "med" = Integracion numerica por el punto medio\n
-
-        Salidas
-        ---
-
-        area: float
-            Area bajo la curva calculada
-
-        None:
-            Ocurrio un error
-
-        """
-        area = 0
-        deltaX = (b - a)/n
-        valoresX = []
-        auxValoresX = []
-        valorX = a
-        inicioSumatoria = 0
-        finalSumatoria = 0
-        metodosIntegracionRectangulos = ["izq", "der", "med"]
-        msjError = "Error: No se pudo realizar el calculo | Integral.integracion_numerica_rectangulos(funcion, a, b, n, metodo)"
         try:
-            for i in range(0, n + 1):
-                valoresX.append(valorX)
-                valorX += deltaX
-            if metodo == metodosIntegracionRectangulos[0]:
-                inicioSumatoria = 0
-                finalSumatoria = n - 1
-            elif metodo == metodosIntegracionRectangulos[1]:
-                inicioSumatoria = 1
-                finalSumatoria = n
-            elif metodo == metodosIntegracionRectangulos[2]:
-                inicioSumatoria = 1
-                finalSumatoria = n
-                for i in range(1, len(valoresX)):
-                    valorX = (valoresX[i - 1] + valoresX[i]) / 2
-                    auxValoresX.append(valorX)
-                valoresX = auxValoresX
-            for i in range(inicioSumatoria, finalSumatoria):
-                area += Utilidad.evaluar_expresion(valoresX[i], funcion)
-            area *= deltaX
-            return round(float(area), 12)
-        except:
-            print(msjError)
+            n = int(n)
+            a = float(a)
+            b = float(b)
+            if n <= 0 or a >= b:
+                return None
+            delta_x = (b - a) / n
+            valores_x = [a + i * delta_x for i in range(n + 1)]
+            if metodo == "izq":
+                puntos = valores_x[:-1]
+            elif metodo == "der":
+                puntos = valores_x[1:]
+            elif metodo == "med":
+                puntos = [
+                    (valores_x[i - 1] + valores_x[i]) / 2
+                    for i in range(1, len(valores_x))
+                ]
+            else:
+                return None
+            area = 0.0
+            for x in puntos:
+                valor = Utilidad.evaluar_expresion(x, funcion)
+                if valor is None:
+                    return None
+                area += valor
+            return round(float(area * delta_x), 12)
+        except (TypeError, ValueError, ZeroDivisionError):
             return None
 
-
+    @staticmethod
     def integracion_numerica_trapecios(funcion, a, b, n):
-        """
-        Calcular el area bajo la curva de una funcion entre un intervalo [a, b] mediante
-        la integracion por trapecios
-
-        Devuelve el area bajo la curva calculada entre el intervalo especificado
-
-        Parametros
-        ---
-
-        funcion: str
-            Funcion a integrar
-        a: int, float
-            Extremo izquierdo el intervalo
-        b: int, float
-            Extremo derecho del intervalo
-        n: int
-            Cantidad de divisiones rectangulares en el intervalo
-
-        Salidas
-        ---
-
-        area: float
-            Area bajo la curva calculada
-        error: float
-            Error relativo del calculo del area bajo la curva
-
-        None:
-            Ocurrio un error
-
-        """
-        deltaX = (b - a)/n
-        area = 0
-        epsilon = a + random.uniform(0, 1) * (b - a)
-        error = 0
-        lista = []
-        msjError = "Error: No se pudo realizar el calculo | Integral.integracion_numerica_trapecios(funcion, a, b, n)"
         try:
-            for i in range(0, n + 1):
-                lista.append(a+(i*deltaX))
+            n = int(n)
+            a = float(a)
+            b = float(b)
+            if n <= 0 or a >= b:
+                return None
+            delta_x = (b - a) / n
+            puntos = [a + i * delta_x for i in range(n + 1)]
+            area = 0.0
             for i in range(1, n + 1):
-                area += (Utilidad.evaluar_expresion(lista[i - 1], funcion) + Utilidad.evaluar_expresion(lista[i], funcion))
-            area *= (deltaX/2)
-            error = -((deltaX ** 3) / 12) * Derivada.derivada_numerica(funcion, epsilon, 2)
+                izq = Utilidad.evaluar_expresion(puntos[i - 1], funcion)
+                der = Utilidad.evaluar_expresion(puntos[i], funcion)
+                if izq is None or der is None:
+                    return None
+                area += izq + der
+            area *= delta_x / 2
+            epsilon = a + random.random() * (b - a)
+            error = -((delta_x ** 3) / 12) * Derivada.derivada_numerica(funcion, epsilon, 2)
             return round(float(area), 12), round(float(error), 12)
-        except:
-            print(msjError)
+        except (TypeError, ValueError, ZeroDivisionError):
             return None
 
+    @staticmethod
     def integracion_numerica_simpson1_3(funcion, a, b, n):
-        """
-        Calcular el area bajo la curva de una funcion entre un intervalo [a, b] mediante
-        la integracion por simpson 1/3
-
-        Devuelve el area bajo la curva calculada entre el intervalo especificado
-
-        Parametros
-        ---
-
-        funcion: str
-            Funcion a integrar
-        a: int, float
-            Extremo izquierdo el intervalo
-        b: int, float
-            Extremo derecho del intervalo
-        n: int
-            Cantidad de divisiones en el intervalo
-
-        Salidas
-        ---
-
-        area: float
-            Area bajo la curva calculada
-        error: float
-            Error relativo del calculo del area bajo la curva
-
-        None:
-            Ocurrio un error
-
-        """
-        lista = []
-        deltaX = 0
-        area = 0
-        epsilon = a + random.uniform(0, 1) * (b - a)
-        error = 0
-        msjError = "Error: No se pudo realizar el calculo | Integral.integracion_numerica_simpson1_3(funcion, a, b, n)"
         try:
+            n = int(n)
+            a = float(a)
+            b = float(b)
+            if n <= 0 or a >= b:
+                return None
             if n % 2 != 0:
                 n += 1
-            deltaX = (b-a)/n
-            for i in range(0, n + 1):
-                lista.append(a+(i*deltaX))
-            for i in range(len(lista)):
-                if i == 0 or i == len(lista)-1:
-                    area += Utilidad.evaluar_expresion(lista[i], funcion)
+            delta_x = (b - a) / n
+            puntos = [a + i * delta_x for i in range(n + 1)]
+            area = 0.0
+            for i, x in enumerate(puntos):
+                valor = Utilidad.evaluar_expresion(x, funcion)
+                if valor is None:
+                    return None
+                if i == 0 or i == len(puntos) - 1:
+                    area += valor
                 elif i % 2 != 0:
-                    area += 4 * Utilidad.evaluar_expresion(lista[i], funcion)
+                    area += 4 * valor
                 else:
-                    area += 2 * Utilidad.evaluar_expresion(lista[i], funcion)
-            area *= (deltaX/3)
-            error = -((deltaX ** 5)/90) * Derivada.derivada_numerica(funcion, epsilon, 4)
+                    area += 2 * valor
+            area *= delta_x / 3
+            epsilon = a + random.random() * (b - a)
+            error = -((delta_x ** 5) / 90) * Derivada.derivada_numerica(funcion, epsilon, 4)
             return round(float(area), 7), round(float(error), 12)
-        except:
-            print(msjError)
+        except (TypeError, ValueError, ZeroDivisionError):
             return None
 
+    @staticmethod
     def integracion_numerica_simpson3_8(funcion, a, b, n):
-        """
-        Calcular el area bajo la curva de una funcion entre un intervalo [a, b] mediante
-        la integracion por simpson 3/8
-
-        Devuelve el area bajo la curva calculada entre el intervalo especificado
-
-        Parametros
-        ---
-
-        funcion: str
-            Funcion a integrar
-        a: int, float
-            Extremo izquierdo el intervalo
-        b: int, float
-            Extremo derecho del intervalo
-        n: int
-            Cantidad de divisiones en el intervalo
-
-        Salidas
-        ---
-
-        area: float
-            Area bajo la curva calculada
-        error: float
-            Error relativo del calculo del area bajo la curva
-
-        None:
-            Ocurrio un error
-
-        """
-        area = 0
-        deltaX = 0
-        valoresX = []
-        valorX = a
-        error = 0
-        epsilon = a + random.uniform(0, 1) * (b - a)
-        msjError = "Error: No se pudo realizar el calculo | Integral.integracion_numerica_simpson3_8(funcion, a, b, n)"
+        """Simpson 3/8 rule. Supports any continuous sign of f on [a, b]."""
         try:
-            if Utilidad.evaluar_expresion(a, funcion) >= 0 and Utilidad.evaluar_expresion(b, funcion) >= 0:
-                if n % 3 == 1:
-                    n += 2
-                elif n % 3 == 2:
-                    n += 1
-                deltaX = (b - a) / n
-                for i in range(0, n + 1):
-                    valoresX.append(valorX)
-                    valorX += deltaX
-                for i in range(3, n + 1, 3):
-                    area += (3/8) * deltaX * (
-                        Utilidad.evaluar_expresion(valoresX[i - 3], funcion) +
-                        3 * Utilidad.evaluar_expresion(valoresX[i - 2], funcion) +
-                        3 * Utilidad.evaluar_expresion(valoresX[i - 1], funcion) +
-                        Utilidad.evaluar_expresion(valoresX[i], funcion)
-                    )
-                error = -(3/80) * (deltaX ** 5) * Derivada.derivada_numerica(funcion, epsilon, 4)
-                return round(float(area), 7), round(float(error), 12)
-        except:
-            print(msjError)
+            n = int(n)
+            a = float(a)
+            b = float(b)
+            if n <= 0 or a >= b:
+                return None
+            while n % 3 != 0:
+                n += 1
+            delta_x = (b - a) / n
+            valores_x = [a + i * delta_x for i in range(n + 1)]
+            area = 0.0
+            for i in range(3, n + 1, 3):
+                v0 = Utilidad.evaluar_expresion(valores_x[i - 3], funcion)
+                v1 = Utilidad.evaluar_expresion(valores_x[i - 2], funcion)
+                v2 = Utilidad.evaluar_expresion(valores_x[i - 1], funcion)
+                v3 = Utilidad.evaluar_expresion(valores_x[i], funcion)
+                if None in (v0, v1, v2, v3):
+                    return None
+                area += (3 / 8) * delta_x * (v0 + 3 * v1 + 3 * v2 + v3)
+            epsilon = a + random.random() * (b - a)
+            error = -(3 / 80) * (delta_x ** 5) * Derivada.derivada_numerica(funcion, epsilon, 4)
+            return round(float(area), 7), round(float(error), 12)
+        except (TypeError, ValueError, ZeroDivisionError):
             return None
 
+    @staticmethod
     def integracion_numerica_montecarlo(funcion, a, b, n):
         """
-        Calcular el area bajo la curva de una funcion entre un intervalo [a, b] mediante
-        la integracion por montecarlo
+        Mean-value Monte Carlo integration.
 
-        Devuelve el area bajo la curva calculada entre el intervalo especificado
-
-        Parametros
-        ---
-
-        funcion: str
-            Funcion a integrar
-        a: int, float
-            Extremo izquierdo el intervalo
-        b: int, float
-            Extremo derecho del intervalo
-        n: int
-            Cantidad de puntos generados aleatoriamente
-
-        Salidas
-        ---
-
-        area: float
-            Area bajo la curva calculada
-        nExitos: int
-            Numero de puntos dentro del area
-
-        None:
-            Ocurrio un error
-
+        Uses exactly ``n`` samples (no off-by-one bias) and works for
+        positive or negative functions.
         """
-        area = 0
-        nExitos = 0
-        x = 0
-        y = 0
-        m = 0
-        i = a
-        p = []
-        msjError = "Error: No se pudo realizar el calculo | Integral.integracion_numerica_montecarlo(funcion, a, b, n)"
         try:
-            while i <= b:
-                p.append(i)
-                i += 0.1
-            for i in p:
-                if Utilidad.evaluar_expresion(i, funcion) >= m:
-                    m = Utilidad.evaluar_expresion(i, funcion)
-            for i in range(0, n + 1):
-                x = (b - a) * random.uniform(0, 1) + a
-                y = m * random.uniform(0, 1)
-                if y <= Utilidad.evaluar_expresion(x, funcion):
-                    nExitos += 1
-            area = (nExitos/n) * (b - a) * m
-            return area, nExitos
-        except:
-            print(msjError)
+            n = int(n)
+            a = float(a)
+            b = float(b)
+            if n <= 0 or a >= b:
+                return None
+            total = 0.0
+            valid = 0
+            for _ in range(n):
+                x = a + (b - a) * random.random()
+                valor = Utilidad.evaluar_expresion(x, funcion)
+                if valor is None:
+                    continue
+                total += valor
+                valid += 1
+            if valid == 0:
+                return None
+            area = (b - a) * (total / valid)
+            return float(area), valid
+        except (TypeError, ValueError, ZeroDivisionError):
             return None
-

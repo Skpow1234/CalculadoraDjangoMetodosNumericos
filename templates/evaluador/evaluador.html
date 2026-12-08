@@ -1,7 +1,7 @@
 {% extends 'inicio/inicio.html' %}
 {% load static %}
 {% block contenido %}
-    <form method="POST" action="{% url 'evaluador_calcular' %}" id="form-evaluador">
+    <form method="POST" action="{% url 'evaluador:evaluador_calcular' %}" id="form-evaluador">
         {% csrf_token %}
         <div class="input-lg">
             <label for="entrada-funcion" name="entrada-funcion">Funcion:</label>
@@ -16,11 +16,17 @@
             <input class="boton-especial" type="submit" value="Calcular"/>
         </div>
     </form>
-    {% if resultado %}
+    {% if error %}
+        <div class="contenedor-resultado">
+            <h5>Error</h5>
+            <p class="error">{{ error }}</p>
+        </div>
+    {% endif %}
+    {% if resultado or resultado == 0 %}
         <div class="contenedor-resultado">
             <h5>Resultado</h5>
             <div class="resultado-unitario__valor tt">
-                <input type="text" value={{resultado}}>
+                <input type="text" value="{{ resultado }}">
             </div>
         </div>
     {% endif %}

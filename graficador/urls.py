@@ -1,9 +1,9 @@
-from django.urls import path, include
+from django.urls import path
 from . import views
+
+app_name = 'graficador'
 
 urlpatterns = [
     path('graficador/', views.vista_graficador, name='graficador'),
-    #Calculos
-    path('graficador/graficar/', views.mostrar_grafico, name="graficar"),
-    
+    path('graficador/graficar/', views.mostrar_grafico, name='graficar'),
 ]

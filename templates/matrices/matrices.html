@@ -26,7 +26,7 @@
                     <h6 id="respuesta_no_matrices">No hay matrices...</h6>
                 {% endif %}
             </div>
-            <form method="POST" action="{% url 'calcular_matrices' %}" class="calculos_matrices">
+            <form method="POST" action="{% url 'matrices:calcular_matrices' %}" class="calculos_matrices">
                 {% csrf_token %}
                 <label>Expresion:</label>
                 <input class="md" type="text" name="entradaExpresionCalculo" value="{{expresion}}">
@@ -36,7 +36,7 @@
                 <label id="boton_agregar_matriz" for="boton_agregar_matriz_check">Aregar matriz</label>
                 <input id="boton_agregar_matriz_check" type="checkbox">
                 <div class="contenedor_registro_matrices">
-                    <form method="POST" action="{% url 'guardar_matrices' %}" id="form-evaluador" class="form_agregar_matriz">
+                    <form method="POST" action="{% url 'matrices:guardar_matrices' %}" id="form-evaluador" class="form_agregar_matriz">
                         {% csrf_token %}
                         <h5>Agregar Matriz:</h5>
                         <div class="agregar_matriz">

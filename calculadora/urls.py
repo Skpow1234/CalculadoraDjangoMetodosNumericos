@@ -1,22 +1,14 @@
-"""calculadora URL Configuration
-
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/3.2/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
 from django.contrib import admin
 from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('', include('app_calculadora.urls'), name='app_calculadora'),
+    path('', include(('app_calculadora.urls', 'app_calculadora'), namespace='inicio')),
+    path('conversion/', include(('app_conversion.urls', 'app_conversion'), namespace='conversion')),
+    path('raices/', include(('app_raices.urls', 'app_raices'), namespace='raices')),
+    path('derivadas/', include(('app_derivadas.urls', 'app_derivadas'), namespace='derivadas')),
+    path('evaluador/', include(('app_evaluador.urls', 'app_evaluador'), namespace='evaluador')),
+    path('integrales/', include(('app_integrales.urls', 'app_integrales'), namespace='integrales')),
+    path('matrices/', include(('app_matrices.urls', 'app_matrices'), namespace='matrices')),
+    path('', include(('graficador.urls', 'graficador'), namespace='graficador')),
 ]

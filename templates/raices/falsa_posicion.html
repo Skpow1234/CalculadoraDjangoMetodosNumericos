@@ -1,7 +1,7 @@
 {% extends 'inicio/inicio.html' %}
 {% load static %}
 {% block contenido %}
-    <form method="POST" action="{% url 'calcular_falsa_posicion' %}" id="form-evaluador">
+    <form method="POST" action="{% url 'raices:calcular_falsa_posicion' %}" id="form-evaluador">
         {% csrf_token %}
         <div class="input-tt">
             <label for="entrada-funcion" name="entrada-funcion">Funcion:</label>

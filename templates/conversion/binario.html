@@ -1,7 +1,7 @@
 {% extends 'inicio/inicio.html' %}
 {% load static %}
 {% block contenido %}
-    <form method="POST" action="{% url 'convertir_binario' %}" id="form-evaluador">
+    <form method="POST" action="{% url 'conversion:convertir_binario' %}" id="form-evaluador">
         {% csrf_token %}
         <div class="input-tt">
             <label for="entrada-numero" name="entrada-numero">Numero:</label>

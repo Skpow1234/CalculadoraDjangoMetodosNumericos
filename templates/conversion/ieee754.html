@@ -1,7 +1,7 @@
 {% extends 'inicio/inicio.html' %}
 {% load static %}
 {% block contenido %}
-    <form method="POST" action="{% url 'convertir_ieee754' %}" id="form-evaluador">
+    <form method="POST" action="{% url 'conversion:convertir_ieee754' %}" id="form-evaluador">
         {% csrf_token %}
         <div class="input-tt">
             <label for="entrada-numero" name="entrada-numero">Numero:</label>
@@ -17,7 +17,7 @@
             <h5>Resultado</h5>
             <h5>32 Bits</h5>
             <div class="contenedor-resultados-multiples">
-                <form method="POST" action="{% url 'convertir_ieee754_32bits' %}" id="form-evaluador">
+                <form method="POST" action="{% url 'conversion:convertir_ieee754_32bits' %}" id="form-evaluador">
                 {% csrf_token %}
                     {% for llave, valor in resultado32Bits.items %}
                         <div class="resultados-multiples__elemento ct">
@@ -34,7 +34,7 @@
             </div>
             <h5>64 Bits</h5>
             <div class="contenedor-resultados-multiples">
-                <form method="POST" action="{% url 'convertir_ieee754_64bits' %}" id="form-evaluador">
+                <form method="POST" action="{% url 'conversion:convertir_ieee754_64bits' %}" id="form-evaluador">
                     {% csrf_token %}
                     {% for llave, valor in resultado64Bits.items %}
                         <div class="resultados-multiples__elemento ct">

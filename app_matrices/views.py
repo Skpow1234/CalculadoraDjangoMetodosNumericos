@@ -1,52 +1,83 @@
 from django.shortcuts import render
+from django.views.decorators.http import require_GET, require_POST
 import numpy as np
+from calculadora.forms_utils import bind_post, form_errors_message
 from numerical_methods.Calculadora import Calculadora
+from .forms import CalculoMatrizForm, GuardarMatrizForm
 from .session_store import load_historial, load_matrices, save_historial, save_matrices
 
 objCalculadora = Calculadora()
 
 
+@require_GET
 def vista_matrices(request):
     return render(request, 'matrices/matrices.html', context={
         'titulo': "Matrices",
         'paginaPrincipal': "Matrices",
         'matrices': load_matrices(request),
+        'form_guardar': GuardarMatrizForm(),
+        'form_calculo': CalculoMatrizForm(),
     })
 
 
+@require_POST
 def guardar_matrices(request):
     matrices = load_matrices(request)
-    nombre = request.POST['nombreMatriz'].upper()
-    datos = request.POST['datosMatriz']
-    num_cols = 0
-    num_fils = 1
-    fil = 0
-    col = 0
-    datos = datos.replace("\r\n", ",|,")
-    datos_temp = datos.split(",")
-    for i in datos_temp:
-        if i != '|':
-            num_cols += 1
-        else:
-            break
-    for i in datos_temp:
-        if i == '|':
-            num_fils += 1
-    datos_matriz = np.zeros((num_fils, num_cols), float)
-    for i in datos_temp:
-        if i != "|":
-            datos_matriz[fil][col] = float(i)
-            col += 1
-        else:
-            fil += 1
-            col = 0
-    if nombre not in matrices and nombre.isalpha() and nombre != "X" and datos != "":
-        matrices[nombre] = datos_matriz
-        save_matrices(request, matrices)
+    form = GuardarMatrizForm(bind_post(request.POST, GuardarMatrizForm.HTML_MAP))
+    if not form.is_valid():
+        return render(request, 'matrices/matrices.html', {
+            'titulo': 'Matrices',
+            'paginaPrincipal': 'Matrices',
+            'matrices': matrices,
+            'error': form_errors_message(form),
+            'form_guardar': form,
+            'form_calculo': CalculoMatrizForm(),
+        })
+    nombre = form.cleaned_data['nombre']
+    datos = form.cleaned_data['datos']
+    try:
+        num_cols = 0
+        num_fils = 1
+        fil = 0
+        col = 0
+        datos_norm = datos.replace("\r\n", ",|,")
+        datos_temp = datos_norm.split(",")
+        for i in datos_temp:
+            if i != '|':
+                num_cols += 1
+            else:
+                break
+        for i in datos_temp:
+            if i == '|':
+                num_fils += 1
+        if num_cols <= 0 or num_fils <= 0 or num_fils * num_cols > 400:
+            raise ValueError('Dimensiones de matriz no validas.')
+        datos_matriz = np.zeros((num_fils, num_cols), float)
+        for i in datos_temp:
+            if i != "|":
+                datos_matriz[fil][col] = float(i)
+                col += 1
+            else:
+                fil += 1
+                col = 0
+        if nombre not in matrices:
+            matrices[nombre] = datos_matriz
+            save_matrices(request, matrices)
+    except (TypeError, ValueError) as exc:
+        return render(request, 'matrices/matrices.html', {
+            'titulo': 'Matrices',
+            'paginaPrincipal': 'Matrices',
+            'matrices': matrices,
+            'error': str(exc),
+            'form_guardar': form,
+            'form_calculo': CalculoMatrizForm(),
+        })
     return render(request, 'matrices/matrices.html', context={
         'titulo': "Matrices",
         'paginaPrincipal': "Matrices",
         'matrices': matrices,
+        'form_guardar': GuardarMatrizForm(),
+        'form_calculo': CalculoMatrizForm(),
     })
 
 
@@ -225,23 +256,38 @@ def solucion_operaciones_matriz(expresion, matrices):
     return expresion
 
 
+@require_POST
 def mostrar_calculo_matrices(request):
     matrices = load_matrices(request)
     historial = load_historial(request)
-    expresion = request.POST['entradaExpresionCalculo']
+    form = CalculoMatrizForm(bind_post(request.POST, CalculoMatrizForm.HTML_MAP))
+    if not form.is_valid():
+        return render(request, 'matrices/matrices.html', {
+            'titulo': 'Matrices',
+            'paginaPrincipal': 'Matrices',
+            'matrices': matrices,
+            'error': form_errors_message(form),
+            'form_guardar': GuardarMatrizForm(),
+            'form_calculo': form,
+        })
+    expresion = form.cleaned_data['expresion']
     matriz_resultado = None
     resultado_unitario = None
     existe_resultado = False
     existe_matriz_resultado = False
     try:
         expresion_resultado = solucion_operaciones_matriz(expresion, matrices)
+        if isinstance(expresion_resultado, np.ndarray):
+            expresion_resultado = [expresion_resultado]
+        if not isinstance(expresion_resultado, list):
+            expresion_resultado = [expresion_resultado]
         if len(expresion_resultado) > 1 or expresion_resultado[0] is None:
             existe_resultado = False
         elif not isinstance(expresion_resultado[0], np.ndarray):
             resultado_unitario = expresion_resultado[0]
             existe_matriz_resultado = False
             existe_resultado = True
-            historial.append({expresion: round(resultado_unitario, 6)})
+            historial.append({expresion: round(float(resultado_unitario), 6)})
         else:
             matriz_resultado = expresion_resultado[0]
             existe_matriz_resultado = True
@@ -263,6 +309,15 @@ def mostrar_calculo_matrices(request):
             'matrices': matrices,
             'historial': historial_visual,
             'expresion': expresion,
+            'form_guardar': GuardarMatrizForm(),
+            'form_calculo': form,
         })
-    except Exception:
-        return vista_matrices(request)
+    except (TypeError, ValueError, IndexError, KeyError, np.linalg.LinAlgError) as exc:
+        return render(request, 'matrices/matrices.html', {
+            'titulo': 'Matrices',
+            'paginaPrincipal': 'Matrices',
+            'matrices': matrices,
+            'error': str(exc),
+            'form_guardar': GuardarMatrizForm(),
+            'form_calculo': form,
+        })

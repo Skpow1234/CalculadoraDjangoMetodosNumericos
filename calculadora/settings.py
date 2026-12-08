@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'app_evaluador',
     'app_integrales',
     'app_matrices',
+    'numerical_methods.apps.NumericalMethodsConfig',
 ]
 
 MIDDLEWARE = [
