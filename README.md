@@ -24,9 +24,11 @@ Las dependencias se instalan **dentro de la imagen** (`Containerfile`). No hay `
 ## Ejecución con Podman
 
 ```bash
-podman build -t calcul8-metodos-numericos -f Containerfile .
+podman build --format docker -t calcul8-metodos-numericos -f Containerfile .
 podman run --rm -p 8000:8000 calcul8-metodos-numericos
 ```
+
+(`--format docker` preserves the image `HEALTHCHECK`; Compose also defines its own healthcheck.)
 
 Abrir: <http://127.0.0.1:8000/> — health: <http://127.0.0.1:8000/healthz/>
 

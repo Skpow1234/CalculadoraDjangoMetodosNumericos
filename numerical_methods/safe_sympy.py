@@ -5,6 +5,10 @@ from __future__ import annotations
 import ast
 
 from sympy import (
+    E,
+    Float,
+    Integer,
+    Rational,
     Symbol,
     acos,
     asin,
@@ -13,13 +17,12 @@ from sympy import (
     cosh,
     exp,
     log,
+    pi,
     sin,
     sinh,
     sqrt,
     tan,
     tanh,
-    E,
-    pi,
 )
 from sympy.core.expr import Expr
 from sympy.parsing.sympy_parser import (
@@ -28,6 +31,15 @@ from sympy.parsing.sympy_parser import (
     parse_expr,
     standard_transformations,
 )
+
+# Names SymPy's transformer injects into evaluated code (not user-facing).
+_SYMPY_GLOBALS = {
+    '__builtins__': {},
+    'Integer': Integer,
+    'Float': Float,
+    'Rational': Rational,
+    'Symbol': Symbol,
+}
 
 _ALLOWED_NAMES = {
     'x': Symbol('x'),
@@ -101,7 +113,7 @@ def parse_user_expr(expression: str) -> Expr:
     return parse_expr(
         cleaned,
         local_dict=dict(_ALLOWED_NAMES),
-        global_dict={},
+        global_dict=dict(_SYMPY_GLOBALS),
         transformations=_TRANSFORMATIONS,
         evaluate=True,
     )
