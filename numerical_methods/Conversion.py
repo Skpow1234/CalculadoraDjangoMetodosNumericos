@@ -364,19 +364,12 @@ class Conversion:
             return None
 
     def octal_a_hexadecimal(self, valor):
-        numero = 0
-        resultado = 0
-        parteEntera = 0
-        parteDecimal = 0
         try:
-            numero = str(float(valor)).split('.')
-            parteEntera = self.binario_a_hexadecimal(self.a_binario(int(numero[0])))
-            resultado = parteEntera
-            if len(numero) > 1:
-                parteDecimal = self.binario_a_hexadecimal(self.a_binario(int(numero[1])))
-            resultado = resultado + "." + parteDecimal
-            return resultado
-        except:
+            binario = self.octal_a_binario(valor)
+            if binario is None:
+                return None
+            return self.binario_a_hexadecimal(binario)
+        except Exception:
             return None 
 
     #HEXADECIMAL

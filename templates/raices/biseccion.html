@@ -45,7 +45,7 @@
     {% endif %}
 {% endblock %}
 {% block informacion-grafico %}
-    <img src="{% static '\img\grafico.png' %}">
+    <img src="{{ graficoBase64 }}">
 {% endblock %}
 {% block informacion-tabla %}
     <table class="tabla-raices">

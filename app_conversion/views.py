@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from django.http import HttpResponse, JsonResponse
-from static.lib.Calculadora import *
-from static.lib.Utilidad import *
+from numerical_methods.Calculadora import *
+from numerical_methods.Utilidad import *
 # Create your views here.
 objCalculadora = Calculadora()
 
@@ -43,17 +43,6 @@ def vista_conversion_decimal(request):
         'paginaSecundaria' : paginaSecundaria
     }
     return render(request, 'conversion/decimal.html', context=diccionario)
-
-def vista_conversion_hexadecimal(request):
-    titulo = "Hexadecimal"
-    paginaPrincipal = "Conversion"
-    paginaSecundaria = "Hexadecimal"
-    diccionario = {
-        'titulo' : titulo,
-        'paginaPrincipal' : paginaPrincipal,
-        'paginaSecundaria' : paginaSecundaria
-    }
-    return render(request, 'conversion/hexadecimal.html', context=diccionario)
 
 def vista_conversion_hexadecimal(request):
     titulo = "Hexadecimal"

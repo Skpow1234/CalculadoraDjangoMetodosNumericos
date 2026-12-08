@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from static.lib.Utilidad import Utilidad
+from numerical_methods.Utilidad import Utilidad
 
 # Create your views here.
 def vista_evaluador(request):

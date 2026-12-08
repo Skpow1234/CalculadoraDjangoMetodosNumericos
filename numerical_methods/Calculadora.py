@@ -1,14 +1,17 @@
-from sympy.strategies.core import switch
-from static.lib.Utilidad import Utilidad
-from static.lib.Conversion import Conversion
-from static.lib.Raiz import Raiz
-from static.lib.Derivada import Derivada
-from static.lib.Integral import Integral
-from static.lib import Matriz
-from math import *
-import numpy as np
+import base64
+from io import BytesIO
+
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-import os
+import numpy as np
+
+from numerical_methods import Matriz
+from numerical_methods.Conversion import Conversion
+from numerical_methods.Derivada import Derivada
+from numerical_methods.Integral import Integral
+from numerical_methods.Raiz import Raiz
+from numerical_methods.Utilidad import Utilidad
 
 class Calculadora:
     objConversion = Conversion()
@@ -148,59 +151,43 @@ class Calculadora:
             resultado = Matriz.elevacion(matrizA, numero)
         return resultado
 
+    @staticmethod
     def generar_grafico(funcion, xInicial=-10, xFinal=10, xTam=8, yTam=5):
-        """
-        Genera el grafico de una funcion matematica en un intervalo de valores
-
-        Parametros
-        ---
-
-        funcion: str 
-            funcion matematica
-        xInicial: int, float, opcional
-            Valor inicial del eje x
-        yFinal: int, float, opcional
-            Valor final del eje x
-        xTam: int, float, opcional
-            Tamaño del grafico en x
-        yTam: int, float, opcional
-            Tamaño del grafico en y
-        
-        Salidas
-        ---
-        
-        None:
-            Ocurrio un error
-
-        """      
-        x = []
-        y = []
-        ruta = "static/img/grafico.png"
+        """Generate a function plot and return it as a data URI."""
         funcion = Utilidad.formatear_expresion(funcion)
-        msjError = "Error: No se pudo generar el grafico | Calculadora.graficar_funcion(funcion)"
+        msjError = "Error: No se pudo generar el grafico | Calculadora.generar_grafico(funcion)"
+        fig = None
         try:
-            if os.path.exists(ruta):
-                os.remove(ruta)
             if "log" in funcion:
-                x = np.linspace(0.1e-1, xFinal * 2, num=1000)
+                x = np.linspace(0.1e-1, xFinal * 2, num=500)
             else:
-                x = np.linspace(xInicial, xFinal, num=1000)
+                x = np.linspace(xInicial, xFinal, num=500)
+
+            y = []
             for i in x:
-                y.append(Utilidad.evaluar_expresion(i, funcion))
-            plt.figure(figsize=(xTam, yTam))
-            plt.title("f(x) = " + Utilidad.regular_expresion(funcion))
-            plt.grid()
-            plt.plot(x, y)
-            ax = plt.gca()
+                valor = Utilidad.evaluar_expresion(i, funcion)
+                y.append(np.nan if valor is None else valor)
+
+            fig, ax = plt.subplots(figsize=(xTam, yTam))
+            ax.set_title("f(x) = " + Utilidad.regular_expresion(funcion))
+            ax.grid(True)
+            ax.plot(x, y)
             ax.spines['right'].set_color('none')
             ax.spines['top'].set_color('none')
             ax.xaxis.set_ticks_position('bottom')
-            ax.spines['bottom'].set_position(('data',0))
+            ax.spines['bottom'].set_position(('data', 0))
             ax.yaxis.set_ticks_position('left')
-            ax.spines['left'].set_position(('data',0))
-            plt.savefig(ruta)
-        except:
+            ax.spines['left'].set_position(('data', 0))
+
+            buffer = BytesIO()
+            fig.savefig(buffer, format='png', bbox_inches='tight')
+            encoded = base64.b64encode(buffer.getvalue()).decode('ascii')
+            return f"data:image/png;base64,{encoded}"
+        except Exception:
             print(msjError)
             return None
+        finally:
+            if fig is not None:
+                plt.close(fig)
 
 

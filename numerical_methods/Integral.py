@@ -1,6 +1,6 @@
 from random import random
-from static.lib.Utilidad import *
-from static.lib.Derivada import *
+from numerical_methods.Utilidad import *
+from numerical_methods.Derivada import *
 from sympy import *
 from math import *
 import random
@@ -305,15 +305,3 @@ class Integral:
             print(msjError)
             return None
 
-
-funcion = "x**5+1"
-a = 2
-b = 10
-n = 10000
-Integral.integracion_numerica_montecarlo("x**2", a, b, n)
-#print("IZQ:", Integral.integracion_numerica_rectangulos(funcion, a, b, n, "izq"))
-#print("DER:", Integral.integracion_numerica_rectangulos(funcion, a, b, n, "der"))
-#print("MED:", Integral.integracion_numerica_rectangulos(funcion, a, b, n, "med"))
-#print("TRP:", Integral.integracion_numerica_trapecios(funcion, a, b, n))
-#print("S13:", Integral.integracion_numerica_simpson1_3(funcion, a, b, n))
-#print("S38:", Integral.integracion_numerica_simpson3_8(funcion, a, b, n))

@@ -41,7 +41,7 @@
     {% endif %}
 {% endblock %}
 {% block informacion-grafico %}
-    <img src="{% static '\img\grafico.png' %}">
+    <img src="{{ graficoBase64 }}">
 {% endblock %}
 {% block informacion-teoria %}
     {% lorem 10 b random %}

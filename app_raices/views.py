@@ -1,6 +1,6 @@
 from django.shortcuts import render
-from static.lib.Calculadora import *
-from static.lib.Utilidad import *
+from numerical_methods.Calculadora import *
+from numerical_methods.Utilidad import *
 
 objCalculadora = Calculadora()
 
@@ -75,11 +75,12 @@ def mostrar_calculo_biseccion(request):
     limiteSuperior = request.POST['entrada-limite-superior']
     errorTolerado = request.POST['entrada-error-tolerado']
     diccionario = {}
+    grafico_base64 = None
     try :
         tabla = objCalculadora.calcular_raices("biseccion", funcion, float(limiteInferior), float(limiteSuperior), float(errorTolerado))
         if tabla != None:
             existeResultado = True
-            Calculadora.generar_grafico(funcion, -2*tabla[-1][1], 2*tabla[-1][1])
+            grafico_base64 = Calculadora.generar_grafico(funcion, -2*tabla[-1][1], 2*tabla[-1][1])
         else:
             existeResultado = False
         diccionario = {
@@ -89,6 +90,7 @@ def mostrar_calculo_biseccion(request):
             'existeResultado' : existeResultado,
             'existeTabla' : True,
             'existeGrafico': True,
+            'graficoBase64': grafico_base64,
             'existeTeoria': True,
             'funcion' : funcion,
             'limiteInferior' : limiteInferior,
@@ -96,8 +98,7 @@ def mostrar_calculo_biseccion(request):
             'errorTolerado' : errorTolerado,
             'raizResultado' : tabla[-1][5],
             'errorResultado' : tabla[-1][-1],
-            'tablaResultado' : tabla,
-            'direccionGrafico': "\img\grafico.png"
+            'tablaResultado' : tabla
         }
         return render(request, 'raices/biseccion.html', context=diccionario)
     except:
@@ -109,11 +110,12 @@ def mostrar_calculo_falsa_posicion(request):
     limiteSuperior = request.POST['entrada-limite-superior']
     errorTolerado = request.POST['entrada-error-tolerado']
     diccionario = {}
+    grafico_base64 = None
     try :
         tabla = objCalculadora.calcular_raices("regla falsa", funcion, float(limiteInferior), float(limiteSuperior), float(errorTolerado))
         if tabla != None:
             existeResultado = True
-            Calculadora.generar_grafico(funcion, -2*tabla[-1][1], 2*tabla[-1][1])
+            grafico_base64 = Calculadora.generar_grafico(funcion, -2*tabla[-1][1], 2*tabla[-1][1])
         else:
             existeResultado = False
         diccionario = {
@@ -123,6 +125,7 @@ def mostrar_calculo_falsa_posicion(request):
             'existeResultado' : existeResultado,
             'existeTabla' : True,
             'existeGrafico': True,
+            'graficoBase64': grafico_base64,
             'existeTeoria': True,
             'funcion' : funcion,
             'limiteInferior' : limiteInferior,
@@ -141,11 +144,12 @@ def mostrar_calculo_newthon_raphson(request):
     puntoInicial = request.POST['entrada-punto-inicial']
     errorTolerado = request.POST['entrada-error-tolerado']
     diccionario = {}
+    grafico_base64 = None
     try :
         tabla = objCalculadora.calcular_raices("newton raphson", funcion, float(puntoInicial), float(0), float(errorTolerado))
         if tabla != None:
             existeResultado = True
-            Calculadora.generar_grafico(funcion, -2*tabla[-1][1], 2*tabla[-1][1])
+            grafico_base64 = Calculadora.generar_grafico(funcion, -2*tabla[-1][1], 2*tabla[-1][1])
         else:
             existeResultado = False
         diccionario = {
@@ -155,6 +159,7 @@ def mostrar_calculo_newthon_raphson(request):
             'existeResultado' : existeResultado,
             'existeTabla' : True,
             'existeGrafico': True,
+            'graficoBase64': grafico_base64,
             'existeTeoria': True,
             'funcion' : funcion,
             'puntoInicial' : puntoInicial,
@@ -174,11 +179,12 @@ def mostrar_calculo_secante(request):
     limiteSuperior = request.POST['entrada-limite-superior']
     errorTolerado = request.POST['entrada-error-tolerado']
     diccionario = {}
+    grafico_base64 = None
     try :
         tabla = objCalculadora.calcular_raices("secante", funcion, float(limiteInferior), float(limiteSuperior), float(errorTolerado))
         if tabla != None:
             existeResultado = True
-            Calculadora.generar_grafico(funcion, -2*tabla[-1][1], 2*tabla[-1][1])
+            grafico_base64 = Calculadora.generar_grafico(funcion, -2*tabla[-1][1], 2*tabla[-1][1])
         else:
             existeResultado = False
         diccionario = {
@@ -188,6 +194,7 @@ def mostrar_calculo_secante(request):
             'existeResultado' : existeResultado,
             'existeTabla' : True,
             'existeGrafico': True,
+            'graficoBase64': grafico_base64,
             'existeTeoria': True,
             'funcion' : funcion,
             'limiteInferior' : limiteInferior,
@@ -204,11 +211,12 @@ def mostrar_calculo_secante(request):
 def mostrar_calculo_polinomio(request):
     funcion = request.POST['entrada-funcion']
     diccionario = {}
+    grafico_base64 = None
     try :
         tabla = objCalculadora.calcular_raices("polinomio", funcion, float(0), float(0), float(0))
         if tabla != None:
             existeResultado = True
-            Calculadora.generar_grafico(funcion)
+            grafico_base64 = Calculadora.generar_grafico(funcion)
         else:
             existeResultado = False
         diccionario = {
@@ -218,6 +226,7 @@ def mostrar_calculo_polinomio(request):
             'existeResultado' : existeResultado,
             'existeTabla' : False,
             'existeGrafico': True,
+            'graficoBase64': grafico_base64,
             'existeTeoria': True,
             'funcion': funcion,
             'tablaResultado': tabla

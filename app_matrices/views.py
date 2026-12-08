@@ -1,78 +1,72 @@
 from django.shortcuts import render
-from static.lib.Calculadora import *
-from static.lib.Utilidad import Utilidad
+import numpy as np
+from numerical_methods.Calculadora import Calculadora
+from .session_store import load_historial, load_matrices, save_historial, save_matrices
+
 objCalculadora = Calculadora()
-matrices = {}
-historial = []
-# Create your views here.
 
 
 def vista_matrices(request):
-    titulo = "Matrices"
-    paginaPrincipal = "Matrices"
-    diccionario = {
-        'titulo': titulo,
-        'paginaPrincipal': paginaPrincipal,
-        'matrices': matrices
-    }
-    return render(request, 'matrices/matrices.html', context=diccionario)
+    return render(request, 'matrices/matrices.html', context={
+        'titulo': "Matrices",
+        'paginaPrincipal': "Matrices",
+        'matrices': load_matrices(request),
+    })
 
-# Calculo
+
 def guardar_matrices(request):
+    matrices = load_matrices(request)
     nombre = request.POST['nombreMatriz'].upper()
     datos = request.POST['datosMatriz']
-    datosTemp = []
-    datosMatriz = []
-    numCols = 0
-    numFils = 1
+    num_cols = 0
+    num_fils = 1
     fil = 0
     col = 0
-    diccionario = {}
     datos = datos.replace("\r\n", ",|,")
-    datosTemp = datos.split(",")
-    for i in datosTemp:
+    datos_temp = datos.split(",")
+    for i in datos_temp:
         if i != '|':
-            numCols += 1
+            num_cols += 1
         else:
             break
-    for i in datosTemp:
+    for i in datos_temp:
         if i == '|':
-            numFils += 1
-    datosMatriz = np.zeros((numFils, numCols), float)
-    for i in datosTemp:
+            num_fils += 1
+    datos_matriz = np.zeros((num_fils, num_cols), float)
+    for i in datos_temp:
         if i != "|":
-            datosMatriz[fil][col] = float(i)
+            datos_matriz[fil][col] = float(i)
             col += 1
         else:
             fil += 1
             col = 0
-    if nombre not in matrices.keys() and nombre.isalpha() == True and nombre != "X" and datos != "":
-        matrices[nombre] = datosMatriz
-    diccionario = {
+    if nombre not in matrices and nombre.isalpha() and nombre != "X" and datos != "":
+        matrices[nombre] = datos_matriz
+        save_matrices(request, matrices)
+    return render(request, 'matrices/matrices.html', context={
         'titulo': "Matrices",
         'paginaPrincipal': "Matrices",
-        'matrices': matrices
-    }
-    return render(request, 'matrices/matrices.html', context=diccionario)
+        'matrices': matrices,
+    })
 
 
 def posicion_matriz(valor, arreglo):
-    for i in range(0, len(arreglo)):
-        if type(arreglo[i]) == type("") and arreglo[i] == valor:
+    for i in range(len(arreglo)):
+        if isinstance(arreglo[i], str) and arreglo[i] == valor:
             return i
-    return - 1
+    return -1
 
 
 def existe_matriz(valor, arreglo):
-    for i in range(0, len(arreglo)):
-        if type(arreglo[i]) == type("") and arreglo[i] == valor:
+    for i in range(len(arreglo)):
+        if isinstance(arreglo[i], str) and arreglo[i] == valor:
             return True
     return False
 
 
-def solucion_funciones(expresion):
-    for i in expresion:
-        if type(i) == type(""):
+def solucion_funciones(expresion, matrices):
+    for i in list(expresion):
+        if isinstance(i, str):
             for j in matrices.keys():
                 if f"transpuesta({j})" == i:
                     expresion[posicion_matriz(i, expresion)] = objCalculadora.calcular_matriz(
@@ -93,33 +87,31 @@ def solucion_funciones(expresion):
                     expresion[posicion_matriz(i, expresion)] = objCalculadora.calcular_matriz(
                         matrices[j], "", "lu", "")
                 if f"ajuste({j})" == i:
-                    expresion[posicion_matriz(i, expresion)] = objCalculadora.calcular_matriz(matrices[j], "", "ajuste curvas", "")
+                    expresion[posicion_matriz(i, expresion)] = objCalculadora.calcular_matriz(
+                        matrices[j], "", "ajuste curvas", "")
     return expresion
 
 
-def reemplazar_nombre_matrices(expresion):
-    for i in expresion:
-        if type(i) == type("") and len(i) == 1 and i.isalpha():
+def reemplazar_nombre_matrices(expresion, matrices):
+    for i in list(expresion):
+        if isinstance(i, str) and len(i) == 1 and i.isalpha():
             if existe_matriz(i, expresion):
-                expresion[posicion_matriz(
-                    i, expresion)] = matrices[i]
+                expresion[posicion_matriz(i, expresion)] = matrices[i]
     return expresion
 
 
 def elevar_matriz(expresion):
     i = 0
     while i < len(expresion):
-        if type(expresion[i]) == type(""):
-            if expresion[i] == "**":
-                posMatriz = i - \
-                    1 if type(expresion[i - 1]) != type("") else i + 1
-                posNumero = i + 1 if posMatriz == (i - 1) else i - 1
-                resultado = objCalculadora.calcular_matriz(
-                    expresion[posMatriz], "", "elevar", int(expresion[posNumero]))
-                expresion[i - 1] = resultado
-                expresion.pop(i)
-                expresion.pop(i)
-                i = -1
+        if isinstance(expresion[i], str) and expresion[i] == "**":
+            pos_matriz = i - 1 if not isinstance(expresion[i - 1], str) else i + 1
+            pos_numero = i + 1 if pos_matriz == (i - 1) else i - 1
+            resultado = objCalculadora.calcular_matriz(
+                expresion[pos_matriz], "", "elevar", int(expresion[pos_numero]))
+            expresion[i - 1] = resultado
+            expresion.pop(i)
+            expresion.pop(i)
+            i = -1
         i += 1
     return expresion
 
@@ -127,74 +119,79 @@ def elevar_matriz(expresion):
 def multiplicar_matriz(expresion):
     i = 0
     while i < len(expresion):
-        if type(expresion[i]) == type(""):
-            if expresion[i] == "*":
-                if type(expresion[i - 1]) != type("") and type(expresion[i + 1]) != type(""):
-                    resultado = objCalculadora.calcular_matriz(expresion[i - 1], expresion[i + 1], "multiplicacion", "")
-                else:
-                    posMatriz = i - 1 if type(expresion[i - 1]) != type("") else i + 1
-                    posNumero = i + 1 if posMatriz == (i - 1) else i - 1
-                    resultado = objCalculadora.calcular_matriz(expresion[posMatriz], "", "escalar", float(expresion[posNumero]))
-                expresion[i - 1] = resultado
-                expresion.pop(i)
-                expresion.pop(i)
-                i = -1
+        if isinstance(expresion[i], str) and expresion[i] == "*":
+            if not isinstance(expresion[i - 1], str) and not isinstance(expresion[i + 1], str):
+                resultado = objCalculadora.calcular_matriz(
+                    expresion[i - 1], expresion[i + 1], "multiplicacion", "")
+            else:
+                pos_matriz = i - 1 if not isinstance(expresion[i - 1], str) else i + 1
+                pos_numero = i + 1 if pos_matriz == (i - 1) else i - 1
+                resultado = objCalculadora.calcular_matriz(
+                    expresion[pos_matriz], "", "escalar", float(expresion[pos_numero]))
+            expresion[i - 1] = resultado
+            expresion.pop(i)
+            expresion.pop(i)
+            i = -1
         i += 1
     return expresion
+
 
 def dividir_matriz(expresion):
     i = 0
     while i < len(expresion):
-        if type(expresion[i]) == type(""):
-            if expresion[i] == "/":
-                if type(expresion[i - 1]) != type("") and type(expresion[i + 1]) != type(""):
-                    resultado = objCalculadora.calcular_matriz(expresion[i - 1], expresion[i + 1], "division", "")
-                else:
-                    posMatriz = i - 1 if type(expresion[i - 1]) != type("") else i + 1
-                    posNumero = i + 1 if posMatriz == (i - 1) else i - 1
-                    resultado = objCalculadora.calcular_matriz(expresion[posMatriz], float(expresion[posNumero]), "division", "")
-                expresion[i - 1] = resultado
-                expresion.pop(i)
-                expresion.pop(i)
-                i = -1
+        if isinstance(expresion[i], str) and expresion[i] == "/":
+            if not isinstance(expresion[i - 1], str) and not isinstance(expresion[i + 1], str):
+                resultado = objCalculadora.calcular_matriz(
+                    expresion[i - 1], expresion[i + 1], "division", "")
+            else:
+                pos_matriz = i - 1 if not isinstance(expresion[i - 1], str) else i + 1
+                pos_numero = i + 1 if pos_matriz == (i - 1) else i - 1
+                resultado = objCalculadora.calcular_matriz(
+                    expresion[pos_matriz], float(expresion[pos_numero]), "division", "")
+            expresion[i - 1] = resultado
+            expresion.pop(i)
+            expresion.pop(i)
+            i = -1
         i += 1
     return expresion
+
 
 def sumar_restar_matriz(expresion):
     i = 0
     while i < len(expresion):
-        if type(expresion[i]) == type(""):
-            if expresion[i] in ["+", "-"]:
-                if type(expresion[i - 1]) != type("") and type(expresion[i + 1]) != type(""):
-                    if expresion[i] == "+":
-                        resultado = objCalculadora.calcular_matriz(
-                            expresion[i - 1], expresion[i + 1], "suma", "")
-                    elif expresion[i] == "-":
-                        resultado = objCalculadora.calcular_matriz(
-                            expresion[i - 1], expresion[i + 1], "resta", "")
+        if isinstance(expresion[i], str) and expresion[i] in ["+", "-"]:
+            if not isinstance(expresion[i - 1], str) and not isinstance(expresion[i + 1], str):
+                if expresion[i] == "+":
+                    resultado = objCalculadora.calcular_matriz(
+                        expresion[i - 1], expresion[i + 1], "suma", "")
                 else:
-                    posMatriz = i - 1 if type(expresion[i - 1]) != type("") else i + 1
-                    posNumero = i + 1 if posMatriz == (i - 1) else i - 1
-                    if expresion[i] == "+":
-                        resultado = objCalculadora.calcular_matriz(expresion[posMatriz], float(expresion[posNumero]), "suma", "")
-                    elif expresion[i] == "-":
-                        resultado = objCalculadora.calcular_matriz(expresion[posMatriz], float(expresion[posNumero]), "resta", "")
-                expresion[i - 1] = resultado
-                expresion.pop(i)
-                expresion.pop(i)
-                i = -1
+                    resultado = objCalculadora.calcular_matriz(
+                        expresion[i - 1], expresion[i + 1], "resta", "")
+            else:
+                pos_matriz = i - 1 if not isinstance(expresion[i - 1], str) else i + 1
+                pos_numero = i + 1 if pos_matriz == (i - 1) else i - 1
+                if expresion[i] == "+":
+                    resultado = objCalculadora.calcular_matriz(
+                        expresion[pos_matriz], float(expresion[pos_numero]), "suma", "")
+                else:
+                    resultado = objCalculadora.calcular_matriz(
+                        expresion[pos_matriz], float(expresion[pos_numero]), "resta", "")
+            expresion[i - 1] = resultado
+            expresion.pop(i)
+            expresion.pop(i)
+            i = -1
         i += 1
     return expresion
 
 
-def solucion_operaciones_matriz(expresion):
-    existeAjuste = False
+def solucion_operaciones_matriz(expresion, matrices):
+    existe_ajuste = False
     for i in matrices.keys():
         if existe_matriz(f"ajuste({i})", expresion.split(" ")):
-            existeAjuste = True
+            existe_ajuste = True
     if existe_matriz("X", expresion) and existe_matriz("=", expresion):
-        posMatriz = -1
-        posVector = -1
+        pos_matriz = -1
+        pos_vector = -1
         expresiones = expresion.split("=")
         for i in range(len(expresiones)):
             expresiones[i] = expresiones[i].split(" ")
@@ -202,77 +199,70 @@ def solucion_operaciones_matriz(expresion):
         expresiones[1].pop(0)
         for i in range(len(expresiones)):
             if existe_matriz("X", expresiones[i]):
-                posMatriz = i
+                pos_matriz = i
             else:
-                posVector = i
+                pos_vector = i
         expresiones[0] = expresiones[0][:-2]
-        print(posMatriz, posVector)
-        print(expresiones)
         for i in range(len(expresiones)):
-            expresiones[i] = solucion_funciones(expresiones[i])
-            expresiones[i] = reemplazar_nombre_matrices(expresiones[i])
+            expresiones[i] = solucion_funciones(expresiones[i], matrices)
+            expresiones[i] = reemplazar_nombre_matrices(expresiones[i], matrices)
             expresiones[i] = elevar_matriz(expresiones[i])
             expresiones[i] = multiplicar_matriz(expresiones[i])
             expresiones[i] = sumar_restar_matriz(expresiones[i])
-        expresion = objCalculadora.calcular_matriz(expresiones[posMatriz], expresiones[posVector], "gauss jordan", None)
-        print(expresion)
-    elif existeAjuste:
+        expresion = objCalculadora.calcular_matriz(
+            expresiones[pos_matriz], expresiones[pos_vector], "gauss jordan", None)
+    elif existe_ajuste:
         expresion = expresion.split(" ")
-        expresion = solucion_funciones(expresion)
+        expresion = solucion_funciones(expresion, matrices)
     else:
         expresion = expresion.split(" ")
-        expresion = solucion_funciones(expresion)
-        expresion = reemplazar_nombre_matrices(expresion)
+        expresion = solucion_funciones(expresion, matrices)
+        expresion = reemplazar_nombre_matrices(expresion, matrices)
         expresion = elevar_matriz(expresion)
         expresion = multiplicar_matriz(expresion)
         expresion = dividir_matriz(expresion)
         expresion = sumar_restar_matriz(expresion)
     return expresion
 
+
 def mostrar_calculo_matrices(request):
-    diccionario = {}
+    matrices = load_matrices(request)
+    historial = load_historial(request)
     expresion = request.POST['entradaExpresionCalculo']
-    expresionResultado = ""
-    matrizResultado = None
-    resultadoUnitario = None
-    existeResultado = False
-    existeMatrizResultado = False
-    historialViual = None
+    matriz_resultado = None
+    resultado_unitario = None
+    existe_resultado = False
+    existe_matriz_resultado = False
     try:
-        print("EXPRESION NORMAL:", expresion)
-        expresionResultado = solucion_operaciones_matriz(expresion)
-        print(type(expresionResultado[0]) != type(np.array([1,2])))
-        if len(expresionResultado) > 1 or type(expresionResultado[0]) == type(None):
-            existeResultado = False
-        elif type(expresionResultado[0]) != type(np.array([1,2])):
-            resultadoUnitario = expresionResultado[0]
-            existeMatrizResultado = False
-            existeResultado = True
-            historial.append({expresion: round(resultadoUnitario, 6)})
+        expresion_resultado = solucion_operaciones_matriz(expresion, matrices)
+        if len(expresion_resultado) > 1 or expresion_resultado[0] is None:
+            existe_resultado = False
+        elif not isinstance(expresion_resultado[0], np.ndarray):
+            resultado_unitario = expresion_resultado[0]
+            existe_matriz_resultado = False
+            existe_resultado = True
+            historial.append({expresion: round(resultado_unitario, 6)})
         else:
-            matrizResultado = expresionResultado[0]
-            existeMatrizResultado = True
-            existeResultado = True
-            historial.append({expresion: matrizResultado})
-        if len(historial) > 5:
-            historial.pop(0)
-        historialViual = historial.copy()
-        historialViual.reverse()
-        diccionario = {
+            matriz_resultado = expresion_resultado[0]
+            existe_matriz_resultado = True
+            existe_resultado = True
+            historial.append({expresion: matriz_resultado})
+        save_historial(request, historial)
+        historial_visual = list(reversed(historial[-5:]))
+        return render(request, 'matrices/matrices.html', context={
             'titulo': "Matriz",
             'paginaPrincipal': "Matriz",
-            'existeResultado': existeResultado,
+            'existeResultado': existe_resultado,
             'existeTabla': False,
             'existeGrafico': False,
             'existeTeoria': True,
             'expresionCalculo': expresion,
-            'matrizResultado': matrizResultado,
-            'resultadoUnitario': resultadoUnitario,
-            'existeMatrizResultado': existeMatrizResultado,
+            'matrizResultado': matriz_resultado,
+            'resultadoUnitario': resultado_unitario,
+            'existeMatrizResultado': existe_matriz_resultado,
             'matrices': matrices,
-            'historial': historialViual,
-            'expresion': expresion
-        }
-        return render(request, 'matrices/matrices.html', context=diccionario)
-    except:
+            'historial': historial_visual,
+            'expresion': expresion,
+        })
+    except Exception:
         return vista_matrices(request)

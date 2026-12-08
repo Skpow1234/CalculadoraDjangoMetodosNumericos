@@ -1,5 +1,5 @@
-from static.lib.Derivada import *
-from static.lib.Utilidad import *
+from numerical_methods.Derivada import *
+from numerical_methods.Utilidad import *
 from sympy import *
 from math import *
 from numpy import *

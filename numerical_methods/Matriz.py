@@ -1,6 +1,6 @@
 import numpy as np
 import scipy.linalg as la
-from static.lib.Utilidad import Utilidad
+from numerical_methods.Utilidad import Utilidad
 
 def suma(mA, mB):
   R = None
@@ -48,8 +48,13 @@ def escalar(mA, escalar):
 
 
 def elevacion(mA, n):
-  resultado = mA
-  for x in range(1, n):
+  n = int(n)
+  if n < 0:
+    return None
+  if n == 0:
+    return np.eye(mA.shape[0])
+  resultado = mA.copy()
+  for _ in range(1, n):
     resultado = np.dot(resultado, mA)
   return resultado
 
