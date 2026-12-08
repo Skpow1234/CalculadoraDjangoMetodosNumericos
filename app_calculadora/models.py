@@ -1,3 +1,1 @@
-from django.db import models
-
-# Create your models here.
+# No persistent models; the calculator is intentionally mostly stateless.

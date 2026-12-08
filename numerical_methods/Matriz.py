@@ -29,13 +29,20 @@ def multiplicacion(mA, mB):
   return R
 
 def division(mA, mB):
-  R = None
-  if type(mA) == type(mB):
-    if mA.shape[1] == mB.shape[0]:
-      R = mA/mB
-  else:
-    R = mA/mB
-  return R
+  """Matrix division as A * inv(B). Scalar divisor divides element-wise."""
+  try:
+    if isinstance(mB, (int, float)):
+      if mB == 0:
+        return None
+      return mA / float(mB)
+    if isinstance(mA, np.ndarray) and isinstance(mB, np.ndarray):
+      if mB.ndim != 2 or mB.shape[0] != mB.shape[1]:
+        return None
+      return np.dot(mA, np.linalg.inv(mB))
+    return None
+  except np.linalg.LinAlgError:
+    return None
+
 
 def gauss_jordan(mA, mB):
   x = None

@@ -10,111 +10,80 @@ Aplicación web en **Django** para métodos numéricos: conversiones, raíces, d
 
 | Tecnología | Versión |
 |---|---|
-| Python | 3.14 |
+| Python | 3.14.10 |
 | Django | 6.1.4 |
-| NumPy | 2.5.5 |
-| SciPy | 1.18.1 |
-| SymPy | 1.14.0 |
-| Matplotlib | 3.11.2 |
-| Pillow | 13.0.0 |
-| Contenedor | Podman |
+| NumPy / SciPy / SymPy | 2.5.5 / 1.18.1 / 1.14.0 |
+| Matplotlib / Pillow | 3.11.2 / 13.0.0 |
+| Gunicorn / WhiteNoise | 27.0.1 / 6.12.0 |
+| Contenedor | Podman (multi-stage, non-root) |
 
-Las dependencias se instalan **dentro de la imagen Podman** (`Containerfile`). Ya no se usa `requirements.txt` / `requerimientos.txt`.
-
----
-
-## Requisitos previos
-
-- [Podman](https://podman.io/) 4+ (probado con 6.x)
-- Opcional: `podman compose` / `podman-compose` para el archivo `compose.yaml`
+Las dependencias se instalan **dentro de la imagen** (`Containerfile`). No hay `requirements.txt`.
 
 ---
 
 ## Ejecución con Podman
-
-### Opción rápida (build + run)
 
 ```bash
 podman build -t calcul8-metodos-numericos -f Containerfile .
 podman run --rm -p 8000:8000 calcul8-metodos-numericos
 ```
 
-La imagen usa **gunicorn** (WSGI de producción) en el puerto 8000.
+Abrir: <http://127.0.0.1:8000/> — health: <http://127.0.0.1:8000/healthz/>
 
-Abrir: <http://127.0.0.1:8000/>
-
-Ejecutar tests dentro del contenedor:
-
-```bash
-podman run --rm calcul8-metodos-numericos python manage.py test --verbosity=1
-```
-
-### Con Compose
+### Compose (dev)
 
 ```bash
 podman compose up --build
-# o, según tu instalación:
-podman-compose up --build
 ```
 
-Variables útiles:
+### Compose (producción)
 
-- `DJANGO_SECRET_KEY`
-- `DJANGO_DEBUG` (`1` / `0`)
-- `DJANGO_ALLOWED_HOSTS`
-- `DJANGO_CSRF_TRUSTED_ORIGINS`
-
----
-
-## Estructura relevante
-
-```
-├── Containerfile            # Imagen Podman + dependencias
-├── compose.yaml             # Orquestación local
-├── .containerignore
-├── manage.py
-├── calculadora/             # Settings / URLs del proyecto
-├── numerical_methods/       # Núcleo de cálculo (antes static/lib)
-├── app_*/ y graficador/     # Apps Django
-├── templates/
-└── static/                  # CSS, JS, Font Awesome (sin código Python)
+```bash
+export DJANGO_SECRET_KEY='cambia-esto'
+podman compose --profile prod up --build web-prod
 ```
 
----
-
-## Módulos disponibles
-
-- Evaluador de `f(x)`
-- Conversión de bases e IEEE 754
-- Raíces: Bisección, Falsa Posición, Newton-Raphson, Secante, polinomios
-- Derivadas numéricas y simbólicas
-- Integrales: rectángulos, trapecios, Simpson 1/3 y 3/8, Monte Carlo
-- Matrices: operaciones, LU, Gauss-Jordan, ajuste de curvas
-- Graficador
+Variables: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG` (`0`/`1`), `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`.
 
 ---
 
-## Mejoras aplicadas en esta revisión
+## Tests y calidad
 
-- Dependencias y Python gestionados con **Podman** (stack actualizado a finales de 2026)
-- Biblioteca numérica movida de `static/lib/` a `numerical_methods/`
-- Evaluación de expresiones segura vía AST (sin `eval` libre)
-- Gráficos en base64 por request (sin archivo compartido `grafico.png`)
-- Estado de matrices por sesión (sin globals compartidos entre usuarios)
-- Settings leen secretos/hosts desde variables de entorno
-- Corrección de bugs: `octal_a_hexadecimal`, elevación matricial `n=0`, side-effects al importar `Integral`, vista hexadecimal duplicada
+```bash
+python manage.py test --verbosity=1
+coverage run manage.py test && coverage report
+ruff check .
+mypy numerical_methods calculadora --ignore-missing-imports
+```
+
+CI (`.github/workflows/ci.yml`) corre tests + coverage en cada push/PR.
+
+---
+
+## Seguridad y arquitectura recientes
+
+- SymPy acotado (`parse_expr` + AST gate, `global_dict={}`)
+- Rate limits / timeouts en endpoints pesados
+- Resultados tipados (`ComputationResult`) en raíces/derivadas/integrales
+- Servicio de matrices fuera de las vistas
+- Helpers compartidos de render (`calculadora/view_helpers.py`)
+- WhiteNoise + `DEBUG=0` en imagen runtime
+- Usuario no-root, imagen multi-stage
+- Bootstrap 5 CDN + subset de iconos (sin árbol completo de Font Awesome)
+- Errores de formulario visibles vía `partials/error_alert.html`
 
 ---
 
-## Notas de seguridad
+## Estructura
 
-Antes de exponer en producción:
-
-1. Define `DJANGO_SECRET_KEY` fuerte y `DJANGO_DEBUG=0`
-2. Restringe `DJANGO_ALLOWED_HOSTS`
-3. Usa un WSGI/ASGI real (gunicorn/uvicorn) detrás de un reverse proxy
-4. Considera límites de tamaño/complejidad en expresiones y matrices
-
----
+```
+├── Containerfile / compose.yaml
+├── .github/workflows/ci.yml
+├── calculadora/          # settings, urls, helpers, rate limits
+├── numerical_methods/    # núcleo de cálculo
+├── app_*/ y graficador/  # apps Django
+├── templates/ + static/
+└── pyproject.toml        # ruff / mypy / coverage
+```
 
 **Repositorio**: <https://github.com/Skpow1234/CalculadoraDjangoMetodosNumericos>

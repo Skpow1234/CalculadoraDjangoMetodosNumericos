@@ -1,3 +1,1 @@
-from django.db import models
-
-# Create your models here.
+# Matrix state lives in the session, not in the database.

@@ -5,7 +5,7 @@
         {% csrf_token %}
         <div class="input-tt">
             <label for="entrada-numero" name="entrada-numero">Numero:</label>
-            <input type="text" id="entrada-numero" name="entrada-numero">
+            <input type="text" id="entrada-numero" name="entrada-numero" value="{{numero}}">
         </div>
         <div class="botonera-form">
             <input class="boton-especial" type="reset" value="Borrar">
@@ -20,7 +20,7 @@
                     <div class="resultados-multiples__elemento ct">
                         <h6>{{llave}}</h6>
                         <div class="resultados-multiples__elemento__valor">
-                            <input class="" type="text" value={{valor}}>
+                            <input class="" type="text" value="{{valor}}">
                         </div>
                     </div>
                 {% endfor %}

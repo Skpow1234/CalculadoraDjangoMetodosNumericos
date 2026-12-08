@@ -1,104 +1,88 @@
-from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 
 from calculadora.forms_utils import bind_post, form_errors_message
+from calculadora.rate_limit import rate_limit, run_with_timeout
+from calculadora.view_helpers import render_page, render_result
 from numerical_methods.Calculadora import Calculadora
 from .forms import IntegralForm, MonteCarloForm
 
 objCalculadora = Calculadora()
 
 
-def _base_page(titulo, secundaria, form=None, extra=None):
-    data = {
-        'titulo': titulo,
-        'paginaPrincipal': 'Integrales',
-        'paginaSecundaria': secundaria,
-        'form': form,
-    }
-    if extra:
-        data.update(extra)
-    return data
-
-
 @require_GET
 def vista_integrales(request):
-    return render(request, 'integrales/integrales.html', {
-        'titulo': 'Integrales',
-        'paginaPrincipal': 'Integrales',
-    })
+    return render_page(request, 'integrales/integrales.html', 'Integrales', 'Integrales')
 
 
 @require_GET
 def vista_integracion_numerica_rectangulos(request):
-    return render(
-        request,
-        'integrales/rectangulos.html',
-        _base_page('Integracion por rectangulos', 'Integracion por rectangulos', IntegralForm()),
+    return render_page(
+        request, 'integrales/rectangulos.html', 'Integracion por rectangulos', 'Integrales',
+        'Integracion por rectangulos', form=IntegralForm(),
     )
 
 
 @require_GET
 def vista_integracion_numerica_trapecios(request):
-    return render(
-        request,
-        'integrales/trapecios.html',
-        _base_page('Integracion por trapecios', 'Integracion por trapecios', IntegralForm()),
+    return render_page(
+        request, 'integrales/trapecios.html', 'Integracion por trapecios', 'Integrales',
+        'Integracion por trapecios', form=IntegralForm(),
     )
 
 
 @require_GET
 def vista_integracion_numerica_simpson1_3(request):
-    return render(
-        request,
-        'integrales/simpson1_3.html',
-        _base_page('Integracion por Simpson 1/3', 'Integracion por Simpson 1/3', IntegralForm()),
+    return render_page(
+        request, 'integrales/simpson1_3.html', 'Integracion por Simpson 1/3', 'Integrales',
+        'Integracion por Simpson 1/3', form=IntegralForm(),
     )
 
 
 @require_GET
 def vista_integracion_numerica_simpson3_8(request):
-    return render(
-        request,
-        'integrales/simpson3_8.html',
-        _base_page('Integracion por Simpson 3/8', 'Integracion por Simpson 3/8', IntegralForm()),
+    return render_page(
+        request, 'integrales/simpson3_8.html', 'Integracion por Simpson 3/8', 'Integrales',
+        'Integracion por Simpson 3/8', form=IntegralForm(),
     )
 
 
 @require_GET
 def vista_integracion_numerica_montecarlo(request):
-    return render(
-        request,
-        'integrales/montecarlo.html',
-        _base_page('Integracion por Montecarlo', 'Integracion por Montecarlo', MonteCarloForm()),
+    return render_page(
+        request, 'integrales/montecarlo.html', 'Integracion por Montecarlo', 'Integrales',
+        'Integracion por Montecarlo', form=MonteCarloForm(),
     )
 
 
-def _contexto_resultado(titulo, secundaria, funcion, a, b, cantidad, resultado, grafico, cantidad_key):
-    return {
-        'titulo': titulo,
-        'paginaPrincipal': 'Integrales',
-        'paginaSecundaria': secundaria,
-        'existeResultado': resultado is not None,
-        'existeTabla': False,
-        'existeGrafico': True,
-        'graficoBase64': grafico,
-        'existeTeoria': True,
-        'resultado': resultado,
-        'funcion': funcion,
-        'extremoIzquierdo': a,
-        'extremoDerecho': b,
-        cantidad_key: cantidad,
-    }
+def _integral_result(request, template, titulo, secundaria, form, funcion, a, b, cantidad, resultado, grafico, cantidad_key):
+    return render_result(
+        request,
+        template,
+        titulo=titulo,
+        pagina_principal='Integrales',
+        pagina_secundaria=secundaria,
+        form=form,
+        existe_resultado=resultado is not None,
+        existe_tabla=False,
+        existe_grafico=True,
+        grafico_base64=grafico,
+        resultado=resultado,
+        funcion=funcion,
+        extremoIzquierdo=a,
+        extremoDerecho=b,
+        **{cantidad_key: cantidad},
+        error=None if resultado is not None else 'No se pudo calcular la integral',
+    )
 
 
 @require_POST
+@rate_limit(max_calls=30, period_seconds=60)
 def mostrar_calculo_integracion_numerica_rectangulos(request):
     form = IntegralForm(bind_post(request.POST, IntegralForm.HTML_MAP))
     if not form.is_valid():
-        return render(
-            request,
-            'integrales/rectangulos.html',
-            _base_page('Integracion por rectangulos', 'Integracion por rectangulos', form, {'error': form_errors_message(form)}),
+        return render_page(
+            request, 'integrales/rectangulos.html', 'Integracion por rectangulos', 'Integrales',
+            'Integracion por rectangulos', form=form, error=form_errors_message(form),
         )
     funcion = form.cleaned_data['funcion']
     a = form.cleaned_data['extremo_izquierdo']
@@ -106,137 +90,132 @@ def mostrar_calculo_integracion_numerica_rectangulos(request):
     n = form.cleaned_data['cantidad_divisiones']
     try:
         resultado = {
-            'Extremo izquierdo': objCalculadora.calcular_integral_numerica('izq', funcion, a, b, n),
-            'Punto medio': objCalculadora.calcular_integral_numerica('med', funcion, a, b, n),
-            'Extremo derecho': objCalculadora.calcular_integral_numerica('der', funcion, a, b, n),
+            'Extremo izquierdo': run_with_timeout(objCalculadora.calcular_integral_numerica, 8, 'izq', funcion, a, b, n),
+            'Punto medio': run_with_timeout(objCalculadora.calcular_integral_numerica, 8, 'med', funcion, a, b, n),
+            'Extremo derecho': run_with_timeout(objCalculadora.calcular_integral_numerica, 8, 'der', funcion, a, b, n),
         }
-        grafico = Calculadora.generar_grafico(funcion, a, b)
-    except (TypeError, ValueError, ZeroDivisionError) as exc:
-        return render(
-            request,
-            'integrales/rectangulos.html',
-            _base_page('Integracion por rectangulos', 'Integracion por rectangulos', form, {
-                'error': str(exc), 'funcion': funcion, 'extremoIzquierdo': a, 'extremoDerecho': b, 'cantidadDivisiones': n,
-            }),
+        grafico = run_with_timeout(Calculadora.generar_grafico, 8, funcion, a, b)
+    except (TimeoutError, TypeError, ValueError, ZeroDivisionError) as exc:
+        return render_page(
+            request, 'integrales/rectangulos.html', 'Integracion por rectangulos', 'Integrales',
+            'Integracion por rectangulos', form=form, error=str(exc),
+            funcion=funcion, extremoIzquierdo=a, extremoDerecho=b, cantidadDivisiones=n,
         )
-    return render(
-        request,
-        'integrales/rectangulos.html',
-        _contexto_resultado('Integracion por rectangulos', 'Integracion por rectangulos', funcion, a, b, n, resultado, grafico, 'cantidadDivisiones'),
+    return _integral_result(
+        request, 'integrales/rectangulos.html', 'Integracion por rectangulos',
+        'Integracion por rectangulos', form, funcion, a, b, n, resultado, grafico, 'cantidadDivisiones',
     )
 
 
 @require_POST
+@rate_limit(max_calls=30, period_seconds=60)
 def mostrar_calculo_integracion_numerica_trapecios(request):
     form = IntegralForm(bind_post(request.POST, IntegralForm.HTML_MAP))
     if not form.is_valid():
-        return render(
-            request,
-            'integrales/trapecios.html',
-            _base_page('Integracion por trapecios', 'Integracion por trapecios', form, {'error': form_errors_message(form)}),
+        return render_page(
+            request, 'integrales/trapecios.html', 'Integracion por trapecios', 'Integrales',
+            'Integracion por trapecios', form=form, error=form_errors_message(form),
         )
     funcion = form.cleaned_data['funcion']
     a = form.cleaned_data['extremo_izquierdo']
     b = form.cleaned_data['extremo_derecho']
     n = form.cleaned_data['cantidad_divisiones']
     try:
-        resultado = objCalculadora.calcular_integral_numerica('trapecios', funcion, a, b, n)
-        grafico = Calculadora.generar_grafico(funcion, a, b)
-    except (TypeError, ValueError, ZeroDivisionError) as exc:
-        return render(
-            request,
-            'integrales/trapecios.html',
-            _base_page('Integracion por trapecios', 'Integracion por trapecios', form, {'error': str(exc)}),
+        resultado = run_with_timeout(objCalculadora.calcular_integral_numerica, 8, 'trapecios', funcion, a, b, n)
+        grafico = run_with_timeout(Calculadora.generar_grafico, 8, funcion, a, b)
+    except (TimeoutError, TypeError, ValueError, ZeroDivisionError) as exc:
+        return render_page(
+            request, 'integrales/trapecios.html', 'Integracion por trapecios', 'Integrales',
+            'Integracion por trapecios', form=form, error=str(exc),
+            funcion=funcion, extremoIzquierdo=a, extremoDerecho=b, cantidadDivisiones=n,
         )
-    return render(
-        request,
-        'integrales/trapecios.html',
-        _contexto_resultado('Integracion por trapecios', 'Integracion por trapecios', funcion, a, b, n, resultado, grafico, 'cantidadDivisiones'),
+    return _integral_result(
+        request, 'integrales/trapecios.html', 'Integracion por trapecios',
+        'Integracion por trapecios', form, funcion, a, b, n, resultado, grafico, 'cantidadDivisiones',
     )
 
 
 @require_POST
+@rate_limit(max_calls=30, period_seconds=60)
 def mostrar_calculo_integracion_numerica_simpson1_3(request):
     form = IntegralForm(bind_post(request.POST, IntegralForm.HTML_MAP))
     if not form.is_valid():
-        return render(
-            request,
-            'integrales/simpson1_3.html',
-            _base_page('Integracion por Simpson 1/3', 'Integracion por Simpson 1/3', form, {'error': form_errors_message(form)}),
+        return render_page(
+            request, 'integrales/simpson1_3.html', 'Integracion por Simpson 1/3', 'Integrales',
+            'Integracion por Simpson 1/3', form=form, error=form_errors_message(form),
         )
     funcion = form.cleaned_data['funcion']
     a = form.cleaned_data['extremo_izquierdo']
     b = form.cleaned_data['extremo_derecho']
     n = form.cleaned_data['cantidad_divisiones']
     try:
-        resultado = objCalculadora.calcular_integral_numerica('simpson 1/3', funcion, a, b, n)
-        grafico = Calculadora.generar_grafico(funcion, a, b)
-    except (TypeError, ValueError, ZeroDivisionError) as exc:
-        return render(
-            request,
-            'integrales/simpson1_3.html',
-            _base_page('Integracion por Simpson 1/3', 'Integracion por Simpson 1/3', form, {'error': str(exc)}),
+        resultado = run_with_timeout(objCalculadora.calcular_integral_numerica, 8, 'simpson 1/3', funcion, a, b, n)
+        grafico = run_with_timeout(Calculadora.generar_grafico, 8, funcion, a, b)
+    except (TimeoutError, TypeError, ValueError, ZeroDivisionError) as exc:
+        return render_page(
+            request, 'integrales/simpson1_3.html', 'Integracion por Simpson 1/3', 'Integrales',
+            'Integracion por Simpson 1/3', form=form, error=str(exc),
+            funcion=funcion, extremoIzquierdo=a, extremoDerecho=b, cantidadDivisiones=n,
         )
-    return render(
-        request,
-        'integrales/simpson1_3.html',
-        _contexto_resultado('Integracion por Simpson 1/3', 'Integracion por Simpson 1/3', funcion, a, b, n, resultado, grafico, 'cantidadDivisiones'),
+    return _integral_result(
+        request, 'integrales/simpson1_3.html', 'Integracion por Simpson 1/3',
+        'Integracion por Simpson 1/3', form, funcion, a, b, n, resultado, grafico, 'cantidadDivisiones',
     )
 
 
 @require_POST
+@rate_limit(max_calls=30, period_seconds=60)
 def mostrar_calculo_integracion_numerica_simpson3_8(request):
     form = IntegralForm(bind_post(request.POST, IntegralForm.HTML_MAP))
     if not form.is_valid():
-        return render(
-            request,
-            'integrales/simpson3_8.html',
-            _base_page('Integracion por Simpson 3/8', 'Integracion por Simpson 3/8', form, {'error': form_errors_message(form)}),
+        return render_page(
+            request, 'integrales/simpson3_8.html', 'Integracion por Simpson 3/8', 'Integrales',
+            'Integracion por Simpson 3/8', form=form, error=form_errors_message(form),
         )
     funcion = form.cleaned_data['funcion']
     a = form.cleaned_data['extremo_izquierdo']
     b = form.cleaned_data['extremo_derecho']
     n = form.cleaned_data['cantidad_divisiones']
     try:
-        resultado = objCalculadora.calcular_integral_numerica('simpson 3/8', funcion, a, b, n)
-        grafico = Calculadora.generar_grafico(funcion, a, b)
-    except (TypeError, ValueError, ZeroDivisionError) as exc:
-        return render(
-            request,
-            'integrales/simpson3_8.html',
-            _base_page('Integracion por Simpson 3/8', 'Integracion por Simpson 3/8', form, {'error': str(exc)}),
+        resultado = run_with_timeout(objCalculadora.calcular_integral_numerica, 8, 'simpson 3/8', funcion, a, b, n)
+        grafico = run_with_timeout(Calculadora.generar_grafico, 8, funcion, a, b)
+    except (TimeoutError, TypeError, ValueError, ZeroDivisionError) as exc:
+        return render_page(
+            request, 'integrales/simpson3_8.html', 'Integracion por Simpson 3/8', 'Integrales',
+            'Integracion por Simpson 3/8', form=form, error=str(exc),
+            funcion=funcion, extremoIzquierdo=a, extremoDerecho=b, cantidadDivisiones=n,
         )
-    return render(
-        request,
-        'integrales/simpson3_8.html',
-        _contexto_resultado('Integracion por Simpson 3/8', 'Integracion por Simpson 3/8', funcion, a, b, n, resultado, grafico, 'cantidadDivisiones'),
+    return _integral_result(
+        request, 'integrales/simpson3_8.html', 'Integracion por Simpson 3/8',
+        'Integracion por Simpson 3/8', form, funcion, a, b, n, resultado, grafico, 'cantidadDivisiones',
     )
 
 
 @require_POST
+@rate_limit(max_calls=12, period_seconds=60)
 def mostrar_calculo_integracion_numerica_montecarlo(request):
     form = MonteCarloForm(bind_post(request.POST, MonteCarloForm.HTML_MAP))
     if not form.is_valid():
-        return render(
-            request,
-            'integrales/montecarlo.html',
-            _base_page('Integracion por Montecarlo', 'Integracion por Montecarlo', form, {'error': form_errors_message(form)}),
+        return render_page(
+            request, 'integrales/montecarlo.html', 'Integracion por Montecarlo', 'Integrales',
+            'Integracion por Montecarlo', form=form, error=form_errors_message(form),
         )
     funcion = form.cleaned_data['funcion']
     a = form.cleaned_data['extremo_izquierdo']
     b = form.cleaned_data['extremo_derecho']
     n = form.cleaned_data['cantidad_puntos']
     try:
-        resultado = objCalculadora.calcular_integral_numerica('montecarlo', funcion, a, b, n)
-        grafico = Calculadora.generar_grafico(funcion, a, b)
-    except (TypeError, ValueError, ZeroDivisionError) as exc:
-        return render(
-            request,
-            'integrales/montecarlo.html',
-            _base_page('Integracion por Montecarlo', 'Integracion por Montecarlo', form, {'error': str(exc)}),
+        resultado = run_with_timeout(
+            objCalculadora.calcular_integral_numerica, 10, 'montecarlo', funcion, a, b, n,
         )
-    return render(
-        request,
-        'integrales/montecarlo.html',
-        _contexto_resultado('Integracion por Montecarlo', 'Integracion por Montecarlo', funcion, a, b, n, resultado, grafico, 'cantidadPuntos'),
+        grafico = run_with_timeout(Calculadora.generar_grafico, 8, funcion, a, b)
+    except (TimeoutError, TypeError, ValueError, ZeroDivisionError) as exc:
+        return render_page(
+            request, 'integrales/montecarlo.html', 'Integracion por Montecarlo', 'Integrales',
+            'Integracion por Montecarlo', form=form, error=str(exc),
+            funcion=funcion, extremoIzquierdo=a, extremoDerecho=b, cantidadPuntos=n,
+        )
+    return _integral_result(
+        request, 'integrales/montecarlo.html', 'Integracion por Montecarlo',
+        'Integracion por Montecarlo', form, funcion, a, b, n, resultado, grafico, 'cantidadPuntos',
     )

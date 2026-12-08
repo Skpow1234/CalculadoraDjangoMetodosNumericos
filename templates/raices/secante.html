@@ -5,19 +5,19 @@
         {% csrf_token %}
         <div class="input-tt">
             <label for="entrada-funcion" name="entrada-funcion">Funcion:</label>
-            <input type="text" id="entrada-funcion" name="entrada-funcion">
+            <input type="text" id="entrada-funcion" name="entrada-funcion" value="{{funcion}}">
         </div>
         <div class="input-ct">
             <label for="entrada-limite-inferior" name="entrada-limite-inferior">Limite inferior:</label>
-            <input type="text" id="entrada-limite-inferior" name="entrada-limite-inferior">
+            <input type="text" id="entrada-limite-inferior" name="entrada-limite-inferior" value="{{limiteInferior}}">
         </div>
         <div class="input-ct">
             <label for="entrada-limite-superior" name="entrada-limite-superior">Limite superior:</label>
-            <input type="text" id="entrada-limite-superior" name="entrada-limite-superior">
+            <input type="text" id="entrada-limite-superior" name="entrada-limite-superior" value="{{limiteSuperior}}">
         </div>
         <div class="input-ct">
             <label for="entrada-error-tolerado" name="entrada-error-tolerado">Error tolerado:</label>
-            <input type="text" id="entrada-error-tolerado" name="entrada-error-tolerado">
+            <input type="text" id="entrada-error-tolerado" name="entrada-error-tolerado" value="{{errorTolerado}}">
         </div>
         <div class="botonera-form">
             <input class="boton-especial" type="reset" value="Borrar">
@@ -31,13 +31,13 @@
                 <div class="resultados-multiples__elemento md">
                     <h6>Raiz</h6>
                     <div class="resultados-multiples__elemento__valor">
-                        <input class="" type="text" value={{raizResultado}}>
+                        <input class="" type="text" value="{{raizResultado}}">
                     </div>
                 </div>
                 <div class="resultados-multiples__elemento md">
                     <h6>Error</h6>
                     <div class="resultados-multiples__elemento__valor">
-                        <input class="" type="text" value={{errorResultado}}>
+                        <input class="" type="text" value="{{errorResultado}}">
                     </div>
                 </div>
             </div>

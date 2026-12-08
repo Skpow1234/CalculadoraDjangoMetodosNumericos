@@ -1,81 +1,47 @@
-from numerical_methods.Utilidad import *
-from sympy import *
-from math import *
+from sympy import Symbol, diff
+
+from numerical_methods.Utilidad import Utilidad
+from numerical_methods.results import ComputationResult, ResultCode
+from numerical_methods.safe_sympy import parse_user_expr
+
 
 class Derivada:
-    """
-    Clase dedicada al calculo numerico y simbolico de derivadas
-    
-    """
+    """Numeric and symbolic differentiation with hardened SymPy parsing."""
 
-    def derivada_numerica(expresion, numero, orden):
-        """
-        Calcular la derivada numerica de una expresion matematica
-
-        Devuelve el valor numerico calculado al evaluar la derivada con el numero especificado
-        
-        Parametros
-        ---
-
-        expresion: str
-            Expresion matematica
-        numero: float, int
-            Numero a evaluar
-        orden: int
-            Orden de la derivada
-
-        Salidas
-        ---
-
-        derivadaNumerica: float
-            Valor numerico calculado
-
-        None:
-            Ocurrio un error
-
-        """
-        derivadaNumerica = 0.0
-        msjError = "Error: No se pudo realizar el calculo | Derivada.derivada_numerica(expresion, numero)"
+    @staticmethod
+    def derivada_simbolica(expresion, orden):
         try:
-            derivadaNumerica = Utilidad.evaluar_expresion(numero, Derivada.derivada_simbolica(expresion, orden))
-            return round(float(derivadaNumerica), 7)
-        except:
-            print(msjError)
+            orden = int(orden)
+            if orden < 1 or orden > 10:
+                return None
+            expr = parse_user_expr(expresion)
+            x = Symbol('x')
+            derivada = expr
+            for _ in range(orden):
+                derivada = diff(derivada, x)
+            return str(derivada)
+        except Exception:
             return None
 
-    def derivada_simbolica(expresion, orden):
-        """
-        Calcular la derivada simbolica de una expresion matematica
+    @staticmethod
+    def derivada_simbolica_result(expresion, orden) -> ComputationResult[str]:
+        value = Derivada.derivada_simbolica(expresion, orden)
+        if value is None:
+            return ComputationResult.failure(
+                'No se pudo calcular la derivada simbolica',
+                code=ResultCode.INVALID_INPUT,
+            )
+        return ComputationResult.success(value)
 
-        Devuelve la derivada simbolica calculada al evaluar la derivada en el orden especificado
-
-        Parametros
-        ---
-
-        expresion: str
-            Expresion matematica
-        orden: int
-            Orden de la derivada
-
-        Salidas
-        ---
-
-        derivadaSimbolica: str
-            Expresion resultante al derivar
-            
-        None:
-            Ocurrio un error
-
-        """
-        funcion = expresion
-        derivadaSimbolica = ""
-        msjError = "Error: No se pudo realizar el calculo | Derivada.derivada_simbolica(expresion)"
-        x = Symbol('x')
+    @staticmethod
+    def derivada_numerica(expresion, numero, orden):
         try:
-            for i in range(0, orden):
-                derivadaSimbolica = diff(funcion, x)
-                funcion = derivadaSimbolica
-            return str(derivadaSimbolica)
-        except:
-            print(msjError)
+            simbolica = Derivada.derivada_simbolica(expresion, orden)
+            if simbolica is None:
+                return None
+            valor = Utilidad.evaluar_expresion(numero, simbolica)
+            if valor is None:
+                return None
+            return round(float(valor), 7)
+        except Exception:
             return None

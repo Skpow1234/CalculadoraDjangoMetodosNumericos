@@ -2,10 +2,31 @@ import random
 
 from numerical_methods.Derivada import Derivada
 from numerical_methods.Utilidad import Utilidad
+from numerical_methods.results import ComputationResult, ResultCode
 
 
 class Integral:
     """Numerical integration helpers."""
+
+    @staticmethod
+    def integracion_numerica_rectangulos_result(funcion, a, b, n, metodo) -> ComputationResult[float]:
+        value = Integral.integracion_numerica_rectangulos(funcion, a, b, n, metodo)
+        if value is None:
+            return ComputationResult.failure(
+                'No se pudo integrar por rectangulos',
+                code=ResultCode.INVALID_INPUT,
+            )
+        return ComputationResult.success(value)
+
+    @staticmethod
+    def integracion_numerica_trapecios_result(funcion, a, b, n) -> ComputationResult[tuple]:
+        value = Integral.integracion_numerica_trapecios(funcion, a, b, n)
+        if value is None:
+            return ComputationResult.failure(
+                'No se pudo integrar por trapecios',
+                code=ResultCode.INVALID_INPUT,
+            )
+        return ComputationResult.success(value)
 
     @staticmethod
     def integracion_numerica_rectangulos(funcion, a, b, n, metodo):
